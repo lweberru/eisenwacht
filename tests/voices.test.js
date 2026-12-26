@@ -5,7 +5,7 @@ import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { tmpdir } from 'node:os'
 import { createVoices } from '../server/voices.js'
-import { narrator } from '../client/speech.js'
+import { narrator, panelSpeech } from '../client/speech.js'
 import { chapters } from '../client/crown.js'
 import { residents } from '../client/quests.js'
 import { journeys, chapter } from '../client/journeys.js'
@@ -339,4 +339,92 @@ test('Tharion narrates only the authored workshop lessons in both languages', as
   }
   await session.read({id:'tharion',clip:20,text:'fremder Text'},'de')
   assert.equal(calls.length,2*tharionLessons.length)
+})
+
+test('Quest scenes fetch just one line ahead, including lines added during playback', async () => {
+  const sent = [], played = [], done = [], messages = []
+  const v = narrator({document:{querySelector:()=>({set textContent(text){ messages.push(text) }})}})
+  v.connect(m => sent.push(m), buffer => new Promise(resolve => {
+    played.push(new Uint8Array(buffer)[0])
+    done.push(resolve)
+  }))
+  const panel = panelSpeech(v)
+  const scene = [{voice:'mira',text:'Ein Löffel.'},{voice:'kuno',text:'Für Tilo.'}]
+  panel.scene(scene,true)
+  panel.commit()
+  assert.equal(sent.length,1)
+  const first = v.receive({clip:sent[0].clip, bytes:'AQ=='})
+  assert.equal(sent[1].id,'kuno')
+  await v.receive({clip:sent[1].clip, bytes:'Ag=='})
+  await v.receive({clip:sent[1].clip, bytes:'BA=='})
+  panel.begin()
+  panel.scene([...scene,{voice:'chronist',text:'Am fünften Tisch.'}],true)
+  panel.commit()
+  assert.equal(sent.length,2)
+  assert.deepEqual(played,[1])
+  done[0]()
+  await first
+  assert.deepEqual(played,[1,2])
+  assert.equal(sent[2].id,'chronist')
+  assert.equal(messages.filter(x=>x.includes('vorbereitet')).length,1)
+  done[1]()
+  await new Promise(resolve=>setImmediate(resolve))
+  assert.match(messages.at(-1),/vorbereitet/)
+  const last = v.receive({clip:sent[2].clip,bytes:'Aw=='})
+  assert.deepEqual(played,[1,2,3])
+  done[2]()
+  await last
+  panel.close()
+})
+
+test('Closing a scene drops queued audio and ignores a late reply even across reconnection', async () => {
+  const sent = [], played = []
+  const v = narrator({})
+  const connect = () => v.connect(m=>sent.push(m), (buf,rate,signal) => new Promise(resolve=>{
+    played.push(new Uint8Array(buf)[0])
+    signal.addEventListener('abort',resolve)
+  }))
+  connect()
+  v.speak('npc','Erste Zeile','mira')
+  v.speak('npc','Zweite Zeile','kuno')
+  const first = v.receive({clip:sent[0].clip,bytes:'AQ=='})
+  assert.equal(sent.length,2)
+  connect()
+  v.speak('npc','Neue Szene','siva')
+  await first
+  await v.receive({clip:sent[1].clip,bytes:'Ag=='})
+  const next = v.receive({clip:sent[2].clip,bytes:'Aw=='})
+  v.stop()
+  await next
+  assert.deepEqual(played,[1,3])
+})
+
+test('A fallback voice waits its turn, rejected or damaged clips never block later lines', async () => {
+  const spoken = [], sent = [], played = []
+  const v = narrator({
+    SpeechSynthesisUtterance: class {constructor(text) {this.text=text}},
+    speechSynthesis:{speak:line=>spoken.push(line),cancel(){},
+      getVoices:()=>[{lang:'de-DE',localService:true,voiceURI:'local'}]},
+  })
+  let end
+  v.connect(m=>sent.push(m),buf=>new Promise(resolve=>{
+    played.push(new Uint8Array(buf)[0])
+    end=resolve
+  }))
+  for (const text of ['Anfang','Lokal','Abgelehnt','Defekt','Ende']) v.speak('npc',text,'mira')
+  const first = v.receive({clip:sent[0].clip,bytes:'AQ=='})
+  await v.receive({clip:sent[1].clip,bytes:null,retryLocal:true})
+  assert.equal(spoken.length,0)
+  end()
+  await first
+  assert.equal(spoken[0].text,'Lokal')
+  spoken[0].onend()
+  await new Promise(resolve=>setImmediate(resolve))
+  await v.receive({clip:sent[2].clip,bytes:null})
+  await v.receive({clip:sent[3].clip,bytes:'!'})
+  const last = v.receive({clip:sent[4].clip,bytes:'BQ=='})
+  end()
+  await last
+  assert.deepEqual(played,[1,5])
+  assert.equal(spoken.length,1)
 })

@@ -1,6 +1,12 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.52 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.53 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## Fließende Sprachausgabe · 1.3.53
+
+- [x] [Aufträge und Dialoge](README.md#sprachausgabe) laden jeweils einen Folgeabschnitt voraus. Web Audio plant die Stimme direkt nach der vorigen ein und berücksichtigt das gewählte Tempo. Stopp, Fensterwechsel im Spiel und Sprachwechsel verwerfen vorbereitete Abschnitte.
+- [x] 1.403 Tests bestanden. Chromium-Touchprobe mit drei Piper-MP3s, 200 ms simulierter Antwortzeit je Abschnitt, Tempo 1,15 und Abbruch der Wiederholung. Beide Folgeaufnahmen rechtzeitig dekodiert und ohne zusätzliche Pause eingeplant.
+- [ ] Hörprobe einer mehrstimmigen Szene auf dem iPad bei noch nicht gespeicherten Serverstimmen.
 
 ## KI-Teamsuche, persönliche Ziele und Stadtwachen · 1.3.52
 

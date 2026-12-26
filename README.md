@@ -6,6 +6,8 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch und Englisch 
 
 ![Lichtfurt bei Tag](client/vergleich/tag-town0.jpg)
 
+**Neu in 1.3.53** · Beim [Vorlesen](#sprachausgabe) mehrteiliger Aufträge und Gespräche bereitet das Spiel den nächsten Abschnitt schon während der laufenden Stimme vor.
+
 **Neu in 1.3.52** · KI-Figuren bitten bei [Teams in ihrer Nähe](#teams-und-heilung) um Aufnahme. Bei einem Weltboss oder Ereignis siehst du den Anlass. Sie verfolgen eigene Ziele für Weltbosse und Runenwörter. [Freies Geleit](#karma-und-stadtwachen) zeigt seine Restzeit an und endet bei einem neuen Vergehen.
 
 **Neu in 1.3.51** · Unter **Team → Teams in der Nähe** kannst du bestehende Teams im Umkreis des Regionschats um Aufnahme bitten.
@@ -371,6 +373,7 @@ Unten rechts liegt die große Taste für Standardangriff und Interaktion. Auf Ta
 
 - **Aktuelles Ziel anhören.** Beim Öffnen von **Aufträge** hörst du das Ziel der Hauptgeschichte. Hatte dich eine Person losgeschickt, wiederholt sie ihren Auftrag. Sonst übernimmt der Erzähler. Auch unterwegs kannst du die goldene Weganzeige antippen und die Anweisung mit **Anhören** wiederholen. Vor Ort spricht die Figur selbst. Nach dem Treueschwur erklärt dir König Aldren den Weg zu Siva. Sobald du sie erreichst, spricht sie selbst. Während der Einladung liest Kuno den Brief vor.
 - **Nebenaufträge.** Der Name vor dem Text zeigt, wem du zuhörst. Wenn Mira dich zu Nele schickt, hörst du Miras Stimme auch bei der Wiederholung im Buch. Nele reagiert vor Ort auf deine Lieferung. Bei einem abgeschlossenen Einzelauftrag bedankt sich die Person, die ihn dir gegeben hat.
+- **Mehrere Sprecher und Abschnitte.** Während du zuhörst, lädt das Spiel bei Serverstimmen den nächsten vorgesehenen Abschnitt der Szene und bereitet ihn für die Wiedergabe vor. Ist er rechtzeitig fertig, schließt er direkt an. Bei einer langsamen Verbindung oder einer längeren Berechnung siehst du die Vorbereitung erst wieder, wenn du tatsächlich warten musst. Spätere Kapitel bleiben bis zur Freischaltung verborgen.
 - **Stille bei Aufträgen.** Falls die NPC-Stimmen in deinem Browser ausgeschaltet sind, kannst du sie direkt im Auftragsbuch einschalten. Bei ausgeschaltetem Spielton schaltet die Taste auch den Ton wieder ein. Wenn du einen Einzelauftrag annimmst, bleibt das Fenster zum Zuhören geöffnet. Mit **Stopp** oder dem Schließen des Fensters beendest du die Wiedergabe.
 - **König Aldren noch einmal hören.** Öffne **Aufträge → Die achte Glocke**. Klappe unten das abgeschlossene Kapitel **Der versiegelte Brief** auf und tippe auf **Anhören**. Stehst du vor Aldren und hast den Treueschwur noch vor dir, hörst du seine Rede direkt im aktuellen Kapitel.
 - **Gespräche.** Du hörst die Begrüßungen, die neuen Antworten im freien Gespräch, die Szenen der Hauptgeschichte, Auftragsdialoge und die Begrüßung am Tresen. Die eigene Figur liest deine Beiträge im Gespräch und Weltchat. Vorherige Nachrichten kannst du über das Lautsprechersymbol hören. **Stopp** oder Schließen des Gesprächs beendet die Wiedergabe.

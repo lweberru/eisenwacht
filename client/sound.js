@@ -832,7 +832,7 @@ export function soundscape(host = window) {
       if (!beat) return band?.innBeat()
       return { ...beat, track: concert.title() }
     },
-    async playSpeech(buffer, rate, signal) {
+    async playSpeech(buffer, rate, signal, scheduled) {
       start()
       const output = ctx
       if (!enabled || !output || document.hidden) throw new Error('Audio unavailable')
@@ -843,19 +843,24 @@ export function soundscape(host = window) {
       source.buffer = data
       source.playbackRate.value = Math.max(0.7, Math.min(1.4, rate || 1))
       source.connect(output.destination)
-      speaking = source
-      mixLevels()
+      // Schedule on the audio thread, independent of frame rate and the
+      // main thread's onended callback. An aborted scene leaves no delay.
+      const when = Math.max(output.currentTime, speaking && !speaking.signal.aborted ? speaking.end : 0)
+      const clip = { signal, end: when + data.duration / source.playbackRate.value }
       const cancel = () => source.stop()
       try {
         await new Promise((resolve) => {
           source.onended = resolve
           signal.addEventListener('abort', cancel, { once: true })
-          source.start()
+          source.start(when)
+          speaking = clip
+          mixLevels()
+          scheduled?.()
         })
       } finally {
         signal.removeEventListener('abort', cancel)
         source.disconnect()
-        if (speaking === source) {
+        if (speaking === clip) {
           speaking = null
           mixLevels()
         }

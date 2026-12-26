@@ -75,10 +75,12 @@ export function narrator(host) {
     ownVoiceId = '',
     editing = ''
   let remote, refreshControls
+  const active = new Set()
   let onBusy = null
   const notifyBusy = (flag) => onBusy?.(!!flag)
   const stop = () => {
     remote?.stop()
+    active.clear()
     engine?.cancel()
     notifyBusy(false)
   }
@@ -284,13 +286,16 @@ export function narrator(host) {
     options,
     connect(send, play) {
       stop()
+      // Two clips can share the audio timeline. Keep microphone echo
+      // suppression on until the last one ends, including across speakers.
       const wrappedPlay = play
-        ? async (buf, rate, signal) => {
-            notifyBusy(true)
+        ? async (buf, rate, signal, scheduled) => {
+            active.add(signal)
+            if (active.size === 1) notifyBusy(true)
             try {
-              return await play(buf, rate, signal)
+              return await play(buf, rate, signal, scheduled)
             } finally {
-              notifyBusy(false)
+              if (active.delete(signal) && !active.size) notifyBusy(false)
             }
           }
         : undefined

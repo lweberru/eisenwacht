@@ -6,6 +6,10 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Fließende Sprachausgabe · 1.3.53
+
+`client/voiceStream.js` fordert über den angemeldeten Spielsocket höchstens eine Folgezeile voraus an. `client/sound.js` meldet die Einplanung der laufenden Aufnahme zurück und berechnet den Anschluss aus Audiouhr, Dauer und tatsächlicher Wiedergaberate. `client/speech.js` hält den Mikrofonschutz bis zur letzten Stimme aktiv. Lokale Ersatzstimmen warten auf ihre Reihe. Ein Abbruch verwirft beide Audioquellen sowie ausstehende Antworten. Keine Änderung an Piper, Berechtigungen, Servercache oder Kapitelzugriff. Regressionstests in `tests/audio.test.js` und `tests/voices.test.js`.
+
 ## KI und Stadtwachen · 1.3.52
 
 [KI-Konzept](KI-SPIELER.md) · `server/agentTeams.js` fragt über die normalen Teamaktionen an. Alle Anfragen und Ruhezeiten sind flüchtig. `server/agentGoals.js`, `agentGear.js` und `agentRunes.js` ergänzen optionale Profilfelder für Weltboss- und Runenwortziele. Keine Migration. Gleiche Wachzuständigkeit bei Zielwahl, Bewegung und KI-Flucht in Kernort und angeschlossenen Vierteln. Karmaverlust beendet freies Geleit, dessen Restzeit im Ortsstatus und beim Antippen einer Wache steht.

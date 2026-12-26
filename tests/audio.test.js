@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { narrator } from '../client/speech.js'
 import { species } from '../client/depths.js'
 import { soundscape } from '../client/sound.js'
 
@@ -423,4 +424,49 @@ test('Silent movement creates no steps, hoofbeats or climbing sounds and preserv
     walk()
     assert.ok(ctx.notes > muted + 4)
   }
+})
+
+test('Speech schedules the next speaker on the audio clock at the selected tempo and cancels both sources', async () => {
+  const { audio, contexts } = player()
+  audio.start()
+  const ctx = contexts[0], sent = [], clips = [], busy = []
+  const source = ctx.createBufferSource.bind(ctx)
+  ctx.decodeAudioData = async () => ({duration: 5})
+  ctx.createBufferSource = () => {
+    const node = source()
+    node.start = when => { node.when = when; clips.push(node) }
+    node.stop = () => { node.stopped = true; node.onended() }
+    return node
+  }
+  ctx.currentTime = 10
+  const v = narrator({})
+  v.options.rate = 1.25
+  v.connect(m => sent.push(m), audio.playSpeech)
+  v.setBusyHandler(b => busy.push(b))
+  for (const id of ['mira','kuno','siva']) v.speak('npc',id,id)
+  const receive = i => v.receive({clip:sent[i].clip,bytes:'AQ=='})
+  const first = receive(0)
+  const second = receive(1) // even if the first decode has not finished yet
+  await new Promise(resolve => setImmediate(resolve))
+  assert.deepEqual(clips.map(c=>c.when),[10,14])
+  assert.equal(sent.length,2)
+  ctx.currentTime = 14.2
+  clips[0].onended()
+  await first
+  assert.deepEqual(busy,[true])
+  assert.ok(ctx.gains[0].gain.value < audio.levels.music / 2)
+  const third = receive(2)
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(clips[2].when,18)
+  v.stop()
+  assert.ok(clips[1].stopped && clips[2].stopped)
+  v.speak('npc','Wiederholung','mira')
+  const replay = receive(3)
+  await Promise.all([second,third])
+  assert.equal(clips[3].when,14.2)
+  assert.deepEqual(busy,[true,false,true])
+  clips[3].onended()
+  await replay
+  assert.deepEqual(busy,[true,false,true,false])
+  assert.equal(ctx.gains[0].gain.value,audio.levels.music)
 })
