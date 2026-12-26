@@ -282,6 +282,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 
 ## Letzter bestätigter Stand
 
+Am **26. Dezember 2026** ging **1.3.51** aus [5fd7bbb](https://github.com/lweberru/eichenwacht/commit/5fd7bbbd8f7228487ddbb198ba1c252d4c4d937a) mit Build `5bf588a22c4a…` live. [Beitrittsanfragen](../README.md#teams-und-heilung) für Teams im Umkreis des Regionschats. 1.389 Tests bestanden. In einer isolierten Welt bestätigten zwei WebSockets die Aufnahme. Touchprobe in Chromium mit 1180 × 820 und 375 × 670 bestanden, die Probe auf einem echten iPad steht aus.
+
+OpenTofu hat nur Release und Aktivierung ersetzt. Private Sicherungen vor und nach dem Update mit Prüfsummen und Ladeprobe bestätigt. Alle Konten, Karten und geprüften Felder menschlicher Figuren erhalten. Nur der Auftragsstand einer KI-Figur unterschied sich. Dienste, HTTPS, WSS, alle drei geänderten Clientdateien und abschließender Plan ohne Änderungen geprüft.
+
+## Vorherige Veröffentlichung 1.3.50
+
 Am **26. Dezember 2026** ging **1.3.50** aus [4392f76](https://github.com/lweberru/eichenwacht/commit/4392f764243711ff0a9b96a196c418b33f8a017f) mit Build `b1c84f941535…` live. [KI-Abenteurer](https://github.com/lweberru/eichenwacht/blob/main/docs/KI-SPIELER.md) lernen aus Bossniederlagen und verstehen Warnungen wie „Greift Graurücken nicht an!“ in Region, Team und Gilde. 1.384 Tests bestanden. Sicherungen vor und nach dem Update mit Prüfsumme und Ladeprobe. Konten und Atlanten erhalten. Bei den geprüften menschlichen Figurenfeldern gab es einen gestiegenen Rucksackbestand, keinen Rückgang. Außerdem änderten sich KI-Fertigkeiten und KI-Rucksäcke. Dienste, HTTPS und WebSocket bestätigt. Folgeplan leer.
 
 Nächste Beobachtung im gemischten Team und im Regionschat mit zwei KI-Figuren. Unter **Welt verwalten → KI-Abenteurer → Aktualisieren** den Grund für die ausgelassene Jagd ansehen.
