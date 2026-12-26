@@ -42,9 +42,9 @@ export function recordAdventure(g,p,kind,key) {
   const d = ledger(a,p,g.now).days[0]
   if (kind === 'order') d.orders++
   else if (kind === 'rune') {
-    if (!Object.hasOwn(runeItems,key) || runeItems[key].tier < 3) return
+    if (!Object.hasOwn(runeItems,key) || runeItems[key].tier < 2) return
   } else {
-    if (kind === 'loss') d.losses++
+    if (kind === 'loss' || kind === 'bossLoss') d.losses++
     else if (kind === 'win' || kind === 'boss') {
       d.wins++
       if (kind === 'boss') d.bosses++

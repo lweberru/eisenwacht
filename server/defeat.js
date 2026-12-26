@@ -46,7 +46,7 @@ export function fall(game, p, killer) {
   delete p.guardianHP
   delete p.guardianUntil
   delete p.duelUntil
-  recordAdventure(game,p,'loss',killer?.name ? undefined : killer?.type)
+  recordAdventure(game,p,killer?.elite === 'boss' ? 'bossLoss' : 'loss',killer?.name ? undefined : killer?.type)
   lostHunt(game, p, killer)
   const by = killerLabel(killer)
   if (killer?.name) {

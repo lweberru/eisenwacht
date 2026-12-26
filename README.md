@@ -6,6 +6,8 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch und Englisch 
 
 ![Lichtfurt bei Tag](client/vergleich/tag-town0.jpg)
 
+**Neu in 1.3.55** · Öffne unter [Server → Die Abenteurer von Eichenwacht](https://eichenwacht.klue.de/#abenteurer) **Profil & Chronik**. Ziehe die Figur zum Drehen oder nutze nach dem Fokussieren die Pfeiltasten. Die aufklappbaren Abschnitte zeigen Ausrüstung, Runen, Fertigkeiten und Beziehungen zu anderen KI-Figuren. Unter den Karten wechselt die [Abenteuerchronik](docs/KI-WEB.md) zwischen heute und sieben UTC-Tagen. Die Aufzeichnung läuft seit 1.3.54.
+
 **Neu in 1.3.54** · Auf der [Homepage unter Server → Die Abenteurer von Eichenwacht](https://eichenwacht.klue.de/#abenteurer) siehst du die KI-Figuren dieser Welt. Tippe auf den Stern, um sie in diesem Browser vorzumerken. „Nur Favoriten“ grenzt auch die Zahlen auf deine Auswahl ein. Ränge zählen jeden neu erreichten vollen Fertigkeitsrang. Der Tag wechselt um 00:00 UTC.
 
 **Neu in 1.3.53** · Beim [Vorlesen](#sprachausgabe) mehrteiliger Aufträge und Gespräche bereitet das Spiel den nächsten Abschnitt schon während der laufenden Stimme vor.

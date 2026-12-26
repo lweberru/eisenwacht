@@ -1,12 +1,17 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.54 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.55 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## Abenteuerchronik und 3D-Profile · 1.3.55
+
+- [x] [KI-Web 03 bis 05](docs/KI-WEB.md). Drehbare Spielmodelle, Kampfkünste, Runen, Lernfortschritt, Ziele und Beziehungen zwischen KI-Figuren. Tages- und Siebentagesbilanz mit Favoritenfilter. Keine freien Biografien, Chattexte oder genauen Orte in der öffentlichen Antwort.
+- [x] 1.409 Tests bestanden. Chromium mit Touch, Maus und Tastatur auf Deutsch und Englisch, auch ohne WebGL und mit reduzierter Bewegung. Alle sieben Ausrüstungsansichten aus der gesicherten Welt im lokalen Renderer geprüft. Ein physisches iPad wurde nicht geprüft.
 
 ## Die Abenteurer von Eichenwacht · 1.3.54
 
 - [x] [KI-Web 01 und 02](docs/KI-WEB.md). Öffentliche KI-Karten mit Porträts, Tätigkeit, Zielen, lokalen Favoriten und UTC-Tageszahlen auf der deutschen und englischen Homepage. Die Chronik erfasst neue Ereignisse ab diesem Stand.
 - [x] Chromium-Touchprobe mit sieben Testfiguren, Breiten 390/820/1180, Favoriten nach Neuladen und Sprachwechsel. Gesamtprüfung siehe Übergabe.
-- [ ] 3D-Porträt, Lernchronik und Rückblick.
+- [x] 3D-Porträt, Lernchronik und Rückblick in 1.3.55 ergänzt.
 
 ## Fließende Sprachausgabe · 1.3.53
 

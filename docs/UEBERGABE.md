@@ -6,9 +6,13 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## KI-Web 03 bis 05 · 1.3.55
+
+[KI-Web](KI-WEB.md) ergänzt heute und sieben UTC-Tage, persönliche Erfolge, Beziehungen zwischen KI-Figuren, Lernfortschritt und drehbare Spielmodelle. `client/adventurerAvatar.js` lädt erst im geöffneten Profil. `tests/agentDirectory.test.js` prüft alte Profile, Privatsphäre, Datumswechsel, Fortschritt, Cache sowie Ausrüstung und Beziehungen.
+
 ## KI-Web 01 und 02 · 1.3.54
 
-[Konzept und Abnahme](KI-WEB.md). `GET /api/adventurers?lang=de|en` liefert eine eigene Positivliste aus der lokalen Welt. Je Sprache 60 Sekunden Cache. `server/agentChronicle.js` hält je KI-Profil sieben UTC-Tage, je 32 letzte Ereignisgruppen und Tageswerte. Die Erfassung beginnt ab Aktivierung der Version. `client/adventurers.js` hält Sterne im lokalen Browserspeicher. Weiter mit 3D-Profil, Lernchronik und Rückblick.
+[Konzept und Abnahme](KI-WEB.md). `GET /api/adventurers?lang=de|en` liefert eine eigene Positivliste aus der lokalen Welt. Je Sprache 60 Sekunden Cache. `server/agentChronicle.js` hält je KI-Profil sieben UTC-Tage, je 32 letzte Ereignisgruppen und Tageswerte. Die Erfassung beginnt ab Aktivierung der Version. `client/adventurers.js` hält Sterne im lokalen Browserspeicher. 3D-Profil, Lernchronik und Rückblick folgen in 1.3.55.
 
 ## Fließende Sprachausgabe · 1.3.53
 
@@ -299,6 +303,10 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **26. Dezember 2026** ging **1.3.54** aus [3ef958a](https://github.com/lweberru/eichenwacht/commit/3ef958af443a1b845dbde2b6dfd7d5d12429143f) mit Build `3707e3cc8f6f…` live. 1.407 Tests bestanden. HTTPS und WSS bestätigt, sieben aktive KI-Profile in beiden Sprachen. Vorher und danach Sicherung und Ladeprobe erfolgreich. Abweichungen nur bei Gepäck, Aufträgen und Fertigkeiten laufender KI-Figuren. Konten, Karten und geprüfte menschliche Spielfelder erhalten. Folgeplan ohne Änderungen.
+
+## Vorherige Veröffentlichung 1.3.53
 
 Am **26. Dezember 2026** ging **1.3.53** aus [e3c0bdd](https://github.com/lweberru/eichenwacht/commit/e3c0bdd8717fefd6c733107c7582b06de1290626) mit Build `03b2bda82ced…` live. Die [Sprachausgabe](../README.md#sprachausgabe) lädt einen Folgeabschnitt voraus. 1.403 Tests bestanden. Chromium mit drei öffentlichen Piper-MP3s, simulierter Antwortzeit von 200 ms und 1,15-fachem Tempo plante beide Übergänge ohne Zusatzpause ein. Stopp bei der Wiederholung geprüft. Hörprobe auf einem echten iPad mit frisch berechneten Zeilen steht aus.
 
