@@ -1,3 +1,5 @@
+import { journal } from '../turmwache/journal.mjs'
+import { subscriptions } from '../turmwache/push.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
@@ -42,11 +44,27 @@ for (const role of ['mcp_player', 'mcp_reader'])
     await once(server, 'listening')
     const origin = 'http://127.0.0.1:' + server.address().port
     const resource = origin + '/mcp'
+    const watch = journal(':memory:')
+    const delivered = []
+    const push = subscriptions(':memory:', watch, {
+      send: async (_, req) => {
+        const body = JSON.parse(req.body)
+        if (body.type === 'verification')
+          return { status: 200, text: JSON.stringify({ challenge: body.challenge }) }
+        delivered.push(body.data)
+        return { status: 204 }
+      },
+    })
+    t.after(() => {
+      push.close()
+      watch.close()
+    })
     let votes = 0
     const operator = {
       reader: 'secretReader',
       client: 'unbound',
       query: async (op, args) => {
+        if (op.startsWith('push-')) return push.handle(op, args)
         if (op === 'entscheidung') {
           votes++
           return { angenommen: true }
@@ -229,8 +247,60 @@ for (const role of ['mcp_player', 'mcp_reader'])
     }
     if (role === 'mcp_reader')
       assert.ok((await client.callTool({ name: 'spieler_verlauf', arguments: { days: 61 } })).isError)
+    const rpc = async (method, params = {}) => {
+      const response = await fetch(resource, {
+        method: 'POST',
+        headers: {
+          ...headers,
+          accept: 'application/json, text/event-stream',
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 10, method, params }),
+      })
+      assert.equal(response.status, 200)
+      return response.json()
+    }
+    const init = async () =>
+      (
+        await rpc('initialize', {
+          protocolVersion: '2025-03-26',
+          capabilities: {},
+          clientInfo: { name: 'probe', version: '1' },
+        })
+      ).result.capabilities
+    assert.equal((await init()).events, undefined)
+    assert.equal((await rpc('events/list')).error.code, -32601)
     let preview
     operator.client = client_id
+    const sub = {
+      name: 'betrieb.freigabe_noetig',
+      arguments: {},
+      cursor: null,
+      delivery: {
+        mode: 'webhook',
+        url: 'https://chatgpt.com/test',
+        secret: 'whsec_' + randomBytes(32).toString('base64'),
+      },
+    }
+    if (role === 'mcp_reader') {
+      assert.deepEqual((await init()).events, {})
+      const list = await rpc('events/list')
+      assert.equal(list.result.events.length, 5)
+      const subscribed = await rpc('events/subscribe', sub)
+      assert.ok(subscribed.result?.id, JSON.stringify(subscribed.error))
+      watch.check('Spiel', true, 'test')
+      await push.tick()
+      assert.deepEqual(delivered, [{ fall: 1, status: 'freigabe_noetig' }])
+      const end = { name: sub.name, arguments: {}, delivery: { mode: 'webhook', url: sub.delivery.url } }
+      assert.deepEqual((await rpc('events/unsubscribe', end)).result, {})
+      watch.check('Backup', true, 'test')
+      await push.tick()
+      assert.equal(delivered.length, 1)
+    } else {
+      assert.equal((await init()).events, undefined)
+      for (const op of ['list', 'subscribe', 'unsubscribe'])
+        assert.equal((await rpc('events/' + op, sub)).error.code, -32601)
+    }
     const expanded = (await client.listTools()).tools
     assert.equal(expanded.length, role === 'mcp_reader' ? 12 : 3)
     const call = (name, args = {}) =>
@@ -269,6 +339,8 @@ for (const role of ['mcp_player', 'mcp_reader'])
     const refresh = { grant_type: 'refresh_token', refresh_token: tokens.refresh_token }
     const renewed = await (await exchange(refresh)).json()
     assert.ok(renewed.refresh_token)
+    headers.Authorization = 'Bearer ' + renewed.access_token
+    if (role === 'mcp_reader') assert.equal((await rpc('events/list')).result.events.length, 5)
     data.at -= 40000
     save()
     assert.notEqual((await fetch(resource, { headers })).status, 405)

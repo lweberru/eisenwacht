@@ -17,7 +17,17 @@ Nur die Kombination aus explizit eingerichtetem Admin-Lesezugang und gebundenem 
 1. `betrieb_updates` mit der zuletzt verarbeiteten Ereignisnummer in `seit`. Solange `weitere` gilt, mit `stand` fortsetzen. Bei einer Lücke die offenen Fälle mit dem Verlauf abgleichen. Messzeiten prüfen. Fehlende Daten bedeuten „unbekannt“.
 2. `betrieb_vorfall` mit der numerischen Fallnummer zeigt Befund, Maßnahmen, Entscheidungen und frühere Fälle. `betrieb_verlauf` liefert die Chronik rückwärts mit `vor` als exklusiver Grenze.
 3. `betrieb_entscheiden` gibt für einen offenen Vorschlag einen privaten, befristeten Link aus. DOT darf ihn nur dem Betreiber zeigen. Der Aufruf und das Öffnen des Links haben keine Entscheidungswirkung. Erst der Klick auf der Bestätigungsseite sendet die Probeentscheidung. Den persönlichen Link vertraulich halten. Er ist bis zum Ablauf übertragbar und reicht ausdrücklich nicht zur Autorisierung echter Maßnahmen.
-4. DOT meldet neue Fälle, Erholung, Wiederholung und Abschluss. Der Betreiber erhält einen Hinweis bei fehlendem Kontakt. Die Anbindung teilt die Verfügbarkeit des Spiel-MCP und dessen Widerrufskontrolle. Eine unabhängige Verbindung und Alarmierung bleiben separat einzurichten.
+4. DOT meldet neue Fälle, Erholung, Wiederholung und Abschluss. Der Betreiber erhält einen Hinweis bei fehlendem Kontakt. Der stündliche Abruf bleibt parallel zur Push-Zustellung aktiv.
+
+## Ereignisse ab MCP 1.3.0
+
+Die Turmwache versendet direkt von ihrer eigenen Maschine. `betrieb.stoerung` meldet einen neuen Fall, `betrieb.freigabe_noetig` eine noch offene Probeentscheidung. `betrieb.erholt` meldet ein normales Signal, `betrieb.rueckfall` das Wiederauftreten und `betrieb.abgeschlossen` den Abschluss nach zehn stabilen Minuten. Die Ereignisdaten enthalten ausschließlich die numerische Fallnummer und den Status. Entscheidungen bleiben beim Menschen.
+
+- Pro OAuth-Familie, Ziel und Ereignis wird ein Abo erneuert. Es beginnt beim aktuellen Journalstand, ohne historischen Abruf. Höchstdauer 24 Stunden, höchstens 32 Abos. Callback und Schlüssel bleiben in der geschützten Datei `push.sqlite` außerhalb der Journalsicherung. Bei Verlust müssen die Abos neu angelegt werden.
+- Nur HTTPS auf Port 443 für chatgpt.com und openai.com samt Subdomains mit öffentlicher IPv4-Adresse. Die Verbindung verwendet die geprüfte Adresse mit TLS-Namensprüfung und folgt keinen Weiterleitungen. Vor der ersten Zustellung muss der Empfänger eine signierte Zufallsanfrage korrekt beantworten. Eine andere Callback-Domain erfordert vorab eine Prüfung.
+- Alle zehn Sekunden gleicht der MCP die Betriebsberechtigung über gegenseitig authentisiertes TLS ab. Widerruf entfernt die betroffenen Abos beim Abgleich. Bei Ausfall des MCP oder veralteten Spieldaten sendet die Turmwache höchstens bis zehn Minuten nach dem letzten gültigen Abgleich. Danach pausiert sie bis zur erneuten Bestätigung oder zum Ablauf des Abos.
+- Die Turmwache prüft das Journal alle zwei Sekunden. Bei temporären Fehlern folgen bis zu sechs Wiederholungen mit wachsendem Abstand und gleicher Ereignis-ID. HTTP 410 löscht das Abo. Dauerhafte Fehler und ausgeschöpfte Wiederholungen überspringen das Ereignis. Der Stundenabruf deckt Lücken ab. Unabhängige Abos können in unterschiedlicher Reihenfolge eintreffen.
+- Für die Aktualisierung die Module `watch.mjs`, `journal.mjs`, `webhook.mjs` und `push.mjs` gemeinsam bereitstellen und die Turmwache neu starten. Vorher das Betriebsjournal sichern und die bisherigen Module für die Rückkehr aufbewahren. Anschließend den [MCP aktualisieren und die Verbindung testen](../mcp/README.md#betriebsereignisse-ab-mcp-130).
 
 ## Betrieb und Tests
 

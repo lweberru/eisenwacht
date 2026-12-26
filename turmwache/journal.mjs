@@ -238,6 +238,18 @@ export function journal(path, clock = Date.now) {
     })
   }
   return {
+    pushHead: () => get('SELECT max(seq) n FROM events').n || 0,
+    pushNext: (seq, kind) =>
+      get(
+        `SELECT e.seq,e.t,e.incident FROM events e
+      JOIN incidents i ON i.id=e.incident WHERE e.seq>? AND e.kind=?
+      AND (e.kind!='Probeentscheidung angefragt' OR
+        (i.request IS NOT NULL AND i.vote IS NULL AND i.until>? AND i.stable IS NULL AND i.closed IS NULL))
+      ORDER BY e.seq LIMIT 1`,
+        seq,
+        kind,
+        clock(),
+      ),
     atomic,
     remember,
     invalidate,

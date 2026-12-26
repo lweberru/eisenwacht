@@ -1,3 +1,4 @@
+import { subscriptions } from './push.mjs'
 import { createServer } from 'node:https'
 import { readFileSync } from 'node:fs'
 import { journal } from './journal.mjs'
@@ -5,6 +6,13 @@ import { external, host, self } from './monitor.mjs'
 import { github, analyse } from './triage.mjs'
 const read = (k) => readFileSync(process.env.CREDENTIALS_DIRECTORY + '/' + k)
 const j = journal(process.env.STATE_DIRECTORY + '/betrieb.sqlite')
+let push
+try {
+  push = subscriptions(process.env.STATE_DIRECTORY + '/push.sqlite', j)
+} catch {
+  console.error('MCP Events nicht verfügbar. Beobachtung läuft weiter.')
+}
+const pushOps = new Set(['push-sync', 'push-list', 'push-subscribe', 'push-unsubscribe'])
 const ai = JSON.parse(read('model'))
 const app = createServer(
   {
@@ -25,7 +33,8 @@ const app = createServer(
         req.method !== 'POST' ||
         !(
           (peer === 'collector' && op === 'host') ||
-          (peer === 'dot' && ['updates', 'vorfall', 'verlauf', 'entscheidung'].includes(op))
+          (peer === 'dot' &&
+            (pushOps.has(op) || ['updates', 'vorfall', 'verlauf', 'entscheidung'].includes(op)))
         )
       )
         throw Error()
@@ -40,7 +49,10 @@ const app = createServer(
       if (op === 'host') {
         j.atomic(() => host(j, args))
         reply = { ok: true }
+      } else if (pushOps.has(op) && push) {
+        reply = { modus: 'Beobachtung', ausfuehrung: false, ...(await push.handle(op, args)) }
       } else {
+        if (pushOps.has(op)) throw Error()
         reply = j.access(op, args)
         j.sample('DOT', { op })
       }
@@ -79,3 +91,5 @@ loop('Journal', 3600, () => {
   )
 })
 loop('Fristen', 15, () => j.access('updates'))
+
+if (push) loop('MCP Events', 2, push.tick)

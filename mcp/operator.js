@@ -21,7 +21,12 @@ export function configuredOperator() {
   function query(op, args) {
     return new Promise((ok, fail) => {
       const req = request(
-        { ...tls, method: 'POST', path: '/' + op, signal: AbortSignal.timeout(4500) },
+        {
+          ...tls,
+          method: 'POST',
+          path: '/' + op,
+          signal: AbortSignal.timeout(op === 'push-subscribe' ? 10000 : 4500),
+        },
         (res) => {
           let body = ''
           res.setEncoding('utf8')

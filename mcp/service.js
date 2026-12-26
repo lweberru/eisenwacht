@@ -1,3 +1,4 @@
+import { eventsBridge } from './events.js'
 import { observer, registerObserver } from './operator.js'
 import { knowledge } from './knowledge.js'
 import express from 'express'
@@ -171,6 +172,12 @@ export function service({ origin, db, file, operator }) {
     if (req.get('host') !== issuerUrl.host) return res.sendStatus(403)
     next()
   })
+  const bridge = eventsBridge(operator, auth)
+  if (bridge)
+    app.post('/revoke', (req, res, next) => {
+      res.once('finish', bridge.update)
+      next()
+    })
   const forOperator = observer(app, origin, operator, auth.activeReader)
   app.get('/.well-known/oauth-protected-resource', (req, res) =>
     res.json({
@@ -208,7 +215,9 @@ export function service({ origin, db, file, operator }) {
     express.json({ limit: '64kb', inflate: false }),
     async (req, res) => {
       if (req.method !== 'POST') return res.set('Allow', 'POST').sendStatus(405)
-      const server = tools(read, req.auth.extra.role, forOperator(req.auth))
+      const ops = forOperator(req.auth)
+      const server = tools(read, req.auth.extra.role, ops)
+      if (ops) bridge?.register(server.server, req.auth)
       const transport = new StreamableHTTPServerTransport({
         sessionIdGenerator: undefined,
         enableJsonResponse: true,
@@ -222,5 +231,11 @@ export function service({ origin, db, file, operator }) {
     if (!res.headersSent)
       res.status(error.status === 400 ? 400 : 503).send('Anfrage derzeit nicht verfügbar.')
   })
-  return { app, close: auth.close }
+  return {
+    app,
+    close() {
+      bridge?.close()
+      auth.close()
+    },
+  }
 }

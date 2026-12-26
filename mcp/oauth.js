@@ -158,7 +158,7 @@ export function oauth(path, resource, read) {
         scopes: [scope],
         expiresAt: row.until,
         resource,
-        extra: { role, reader: row.reader },
+        extra: { role, reader: row.reader, family: row.family },
       }
     },
     revokeToken(client, request) {
@@ -228,6 +228,22 @@ export function oauth(path, resource, read) {
   }
   return {
     provider,
+    eventSessions({ reader, client }) {
+      // Token revocation is authoritative even when the game export is stale.
+      const sessions = db
+        .prepare(
+          `SELECT t.family, min(t.until,c.until) AS until
+        FROM tokens t JOIN clients c ON t.client=c.id WHERE t.reader=? AND t.client=?
+        AND t.kind='refresh' AND t.until>? AND c.until>?`,
+        )
+        .all(reader, client, now(), now())
+      if (!sessions.length) return []
+      try {
+        return allowed(reader) === 'mcp_reader' ? sessions : []
+      } catch {
+        return null
+      }
+    },
     activeReader({ reader, client }) {
       return (
         allowed(reader) === 'mcp_reader' &&

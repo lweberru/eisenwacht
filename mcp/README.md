@@ -33,3 +33,14 @@ Auf dem bestehenden Zielsystem einmalig den Dienst installieren und dann die Spi
 ## Optionale Betriebsansicht ab 1.2.0
 
 Die [Turmwache](../turmwache/README.md) erweitert ausschließlich die privat konfigurierte Kombination aus Lesezugang und OAuth-Client. Der Client muss gegebenenfalls seine Werkzeugliste aktualisieren. Bei widerrufener Freigabe bleibt auch der Bestätigungslink gesperrt. Die Betriebsansicht bietet keine Reparaturfunktion.
+
+## Betriebsereignisse ab MCP 1.3.0
+
+Die gebundene Betriebsverbindung erhält in `initialize` die Fähigkeit `events`. Über denselben authentisierten MCP-Endpunkt laufen `events/list`, `events/subscribe` und `events/unsubscribe`. Diese Methoden erscheinen getrennt von den Werkzeugen. Spieler und andere Lesezugänge sehen keine Betriebsereignisse.
+
+1. Zuerst die [Turmwache](../turmwache/README.md) aktualisieren, anschließend den MCP. Bei aktiver Bindung prüft er über den privaten Kanal, wie viele Ereignisse verfügbar sind.
+2. In ChatGPT das Plugin mit der bestehenden Betriebsverbindung neu scannen. Dot zunächst um ein Abo für `betrieb.freigabe_noetig` mit leeren Argumenten bitten. Der Client übermittelt Callback und Signaturschlüssel direkt. Keine Schlüssel in einen Chat kopieren.
+3. Den Eingang des Abos und der signierten Rückfrage prüfen. Ein passendes Ereignis muss anschließend auch in Dot ankommen. Bei Bedarf den aktuellen Fall mit `betrieb_vorfall` nachlesen. Ein HTTP-Erfolg allein belegt keine Benachrichtigung im Chat.
+4. Den stündlichen Abruf parallel beibehalten. Beim Abgleich die Ereignis-ID für Wiederholungen und die Fallnummer für den aktuellen Stand verwenden. Vor einer Umstellung auch Abbestellen und Erneuern testen.
+
+[OpenAI-Anleitung zu MCP Events](https://developers.openai.com/plugins/build/mcp-events)
