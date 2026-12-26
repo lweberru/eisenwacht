@@ -1,6 +1,11 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.56 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.57 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## Durchlaufende Wirtshausmusik · 1.3.57
+
+- [x] [Sieben Wirtshausprogramme](docs/AUDIO.md) mit je vier Liedern laufen nach der gemeinsamen Serverzeit. Auch bei kurzen Besuchen hört man wechselnde Passagen. Manuelles Weiterschalten bleibt auf den eigenen Besuch beschränkt.
+- [x] 1.413 Spieltests bestanden, darunter 43 gezielte Audiotests. Chromium-Probe mit echten Streams, zwei zeitversetzten Gästen, Deutsch und Englisch, allen sieben Orten und Rückkehr nach einer Pause. Hörprobe auf dem physischen iPad Air steht aus.
 
 ## Turmwache · Adminfreigabe · 1.3.56 und MCP 1.4.0
 

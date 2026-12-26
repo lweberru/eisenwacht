@@ -17,7 +17,7 @@ import { pavingAt } from './streets.js'
 import { road, bank, swimming } from './land.js'
 
 const hz = (m) => 440 * 2 ** ((m - 69) / 12)
-export function soundscape(host = window) {
+export function soundscape(host = window, worldTime = Date.now) {
   const { document } = host
   let ctx,
     noise,
@@ -205,12 +205,12 @@ export function soundscape(host = window) {
   const transition = musicTransition()
   function score() {
     const silent = ctx?.state !== 'running' || document.hidden || !enabled || !levels.music
-    concert?.suspend(silent)
+    concert?.suspend(silent, area.startsWith('tavern') ? station : null)
     if (silent) { transition('gate', 0, true); bossPlayer?.reset(); return }
     const scene = transition(area, ctx.currentTime, !!bossLevel || area === 'gate' || (away && area !== 'depths' && area !== 'deepFight'))
     if (!band) {
       bossPlayer = bossMusic(ctx, host, bus.music, gain, notify)
-      concert = innMusic(ctx, host, bossPlayer.regional, gain, notify)
+      concert = innMusic(ctx, host, bossPlayer.regional, gain, notify, worldTime)
       band = orchestra(ctx, host, concert.instrumental, gain, instruments, notify)
       band.load()
     }

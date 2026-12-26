@@ -72,7 +72,8 @@ let keys = new Set(),
   effects = [],
   interactable,
   pressAt = 0
-const audio = soundscape(),
+// Use the latest world snapshot between packets, including while a song loads.
+const audio = soundscape(window, () => state ? state.now + (performance.now() - anchor) : Date.now()),
   sky = skyEffects(audio)
 audio.listen()
 if (diagnostics) diagnostics.effects = audio.effectStats

@@ -6,6 +6,8 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch und Englisch 
 
 ![Lichtfurt bei Tag](client/vergleich/tag-town0.jpg)
 
+**Neu in 1.3.57** · In allen sieben [Wirtshäusern](#musik) läuft das Programm auch bei leerer Gaststube weiter. Beim Eintreten hörst du die Band an der aktuellen Stelle. **Nächstes Stück** gilt nur für dich und diesen Besuch.
+
 **Neu in 1.3.55** · Öffne unter [Server → Die Abenteurer von Eichenwacht](https://eichenwacht.klue.de/#abenteurer) **Profil & Chronik**. Ziehe die Figur zum Drehen oder nutze nach dem Fokussieren die Pfeiltasten. Die aufklappbaren Abschnitte zeigen Ausrüstung, Runen, Fertigkeiten und Beziehungen zu anderen KI-Figuren. Unter den Karten wechselt die [Abenteuerchronik](docs/KI-WEB.md) zwischen heute und sieben UTC-Tagen. Die Aufzeichnung läuft seit 1.3.54.
 
 **Neu in 1.3.54** · Auf der [Homepage unter Server → Die Abenteurer von Eichenwacht](https://eichenwacht.klue.de/#abenteurer) siehst du die KI-Figuren dieser Welt. Tippe auf den Stern, um sie in diesem Browser vorzumerken. „Nur Favoriten“ grenzt auch die Zahlen auf deine Auswahl ein. Ränge zählen jeden neu erreichten vollen Fertigkeitsrang. Der Tag wechselt um 00:00 UTC.
@@ -401,7 +403,7 @@ Beim Erkunden wechseln die sechs Aufnahmen mit dem bisherigen Orchesterprogramm.
 | --- | --- |
 | Anmeldung | Der Eid unter der Eiche |
 | Lichtfurt und Falkenfels | Lichtfurt |
-| Zum stillen Hirsch in Lichtfurt | Der siebte Krug |
+| Zum stillen Hirsch in Lichtfurt | Laufendes Programm aus vier Liedern |
 | Goldhain, Thronsaal und Haus mit Gildenstein | Die Tore von Goldhain |
 | Weidenbrück, Wald, Kutsche und offenes Land | Unter den alten Eichen |
 | Dornhafen, Küste, Hafen und Schiff | Segel vor Dornhafen |
@@ -1014,7 +1016,7 @@ Laufe mit dem Steuerkreis links unten oder W A S D und ziehe im Bild zum Umsehen
 
 [Sieh dich in der Gaststube um und hör der Band zu](https://eichenwacht.klue.de/ortschaften.html#shop-inn). Über **Musik an** hörst du in der Galerie die Stücke aus dem Spiel. Wähle **Tisch**, **Tresen** oder **Bühne**, um näher heranzurücken.
 
-Laute, Trommel, Flöte, Fiedel und Sängerin mit Schellentrommel spielen im Stillen Hirsch „Der siebte Krug“, „Die Mühle lacht“, „Fünf Augen aus Holz“ und „Unter der Brücke“. Nach einem kurzen Gang nach draußen hörst du in derselben Sitzung an deiner letzten Stelle weiter. Die anderen sechs Schänken haben jeweils vier andere Lieder. Wechselst du die Spielsprache, singt die Band ab derselben Stelle auf Deutsch oder Englisch.
+Laute, Trommel, Flöte, Fiedel und Sängerin mit Schellentrommel spielen im Stillen Hirsch „Der siebte Krug“, „Die Mühle lacht“, „Fünf Augen aus Holz“ und „Unter der Brücke“. Alle Gäste hören beim Eintreten die gerade gespielte Passage. Gehst du kurz nach draußen, spielt die Band weiter. Mit **Nächstes Stück** wechselst du für dich zum Anfang des nächsten Lieds. Beim erneuten Betreten hörst du wieder das gemeinsame Programm. Die anderen sechs Schänken haben jeweils vier andere Lieder. Wechselst du die Spielsprache, singt die Band ab derselben Stelle auf Deutsch oder Englisch.
 
 Im Spiel findest du den **Stillen Hirsch** in Lichtfurt bei **−15 / 4**. Geh an einen freien Platz und drücke **E**, klicke den Stuhl an oder tippe ihn in Reichweite an. Vier Plätze am Tresen und elf an den fünf Tischen sind für Spieler frei. Zum Aufstehen tippst du erneut auf deinen Platz oder läufst los. Du stehst dann neben dem Stuhl im freien Gang. Bei der nächsten Anmeldung stehst du wieder am Eingang.
 

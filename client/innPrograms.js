@@ -1,45 +1,58 @@
 // In the station order of settlements in provinces.js. Media loads only inside an inn.
 export const innPrograms = [
   [ // Lichtfurt
-    {"id": "01", "de": "Der siebte Krug", "en": "The Seventh Mug"},
-    {"id": "02", "de": "Die Mühle lacht", "en": "The Miller's Reel"},
-    {"id": "03", "de": "Fünf Augen aus Holz", "en": "Five Wooden Eyes"},
-    {"id": "04", "de": "Unter der Brücke", "en": "Under the Bridge"},
+    {"id": "01", "duration": 122, "de": "Der siebte Krug", "en": "The Seventh Mug"},
+    {"id": "02", "duration": 157, "de": "Die Mühle lacht", "en": "The Miller's Reel"},
+    {"id": "03", "duration": 124, "de": "Fünf Augen aus Holz", "en": "Five Wooden Eyes"},
+    {"id": "04", "duration": 153, "de": "Unter der Brücke", "en": "Under the Bridge"},
   ],
   [ // Frostwacht
-    {"id": "05", "de": "Ruf der weißen Eule", "en": "White Owl Calling"},
-    {"id": "06", "de": "Das Lied der Erzklopfer", "en": "Iron in the Wall"},
-    {"id": "07", "de": "Äpfel im Eis", "en": "Apples on Ice"},
-    {"id": "08", "de": "Nordlicht über Glas", "en": "A Ribbon in the Sky"},
+    {"id": "05", "duration": 143, "de": "Ruf der weißen Eule", "en": "White Owl Calling"},
+    {"id": "06", "duration": 165, "de": "Das Lied der Erzklopfer", "en": "Iron in the Wall"},
+    {"id": "07", "duration": 127, "de": "Äpfel im Eis", "en": "Apples on Ice"},
+    {"id": "08", "duration": 181, "de": "Nordlicht über Glas", "en": "A Ribbon in the Sky"},
   ],
   [ // Dornhafen
-    {"id": "09", "de": "Salz auf dem Ärmel", "en": "Salt on My Sleeve"},
-    {"id": "10", "de": "Der König der Möwen", "en": "King of the Gulls"},
-    {"id": "11", "de": "In der Tiefe schlägt die Uhr", "en": "The Bell Below"},
-    {"id": "12", "de": "Das Fass mit den Beinen", "en": "A Barrel on the Run"},
+    {"id": "09", "duration": 160, "de": "Salz auf dem Ärmel", "en": "Salt on My Sleeve"},
+    {"id": "10", "duration": 120, "de": "Der König der Möwen", "en": "King of the Gulls"},
+    {"id": "11", "duration": 148, "de": "In der Tiefe schlägt die Uhr", "en": "The Bell Below"},
+    {"id": "12", "duration": 132, "de": "Das Fass mit den Beinen", "en": "A Barrel on the Run"},
   ],
   [ // Goldhain
-    {"id": "13", "de": "Der Imker und die Krone", "en": "Honey for a Crown"},
-    {"id": "14", "de": "Rosen vor dem Tor", "en": "Roses at the Gate"},
-    {"id": "15", "de": "Des Bäckers List", "en": "The Baker's Bargain"},
-    {"id": "16", "de": "Wenn die Kerzen kürzer sind", "en": "When the Candles Burn Low"},
+    {"id": "13", "duration": 126, "de": "Der Imker und die Krone", "en": "Honey for a Crown"},
+    {"id": "14", "duration": 192, "de": "Rosen vor dem Tor", "en": "Roses at the Gate"},
+    {"id": "15", "duration": 126, "de": "Des Bäckers List", "en": "The Baker's Bargain"},
+    {"id": "16", "duration": 161, "de": "Wenn die Kerzen kürzer sind", "en": "When the Candles Burn Low"},
   ],
   [ // Falkenfels
-    {"id": "17", "de": "Feder im Wind", "en": "Feather on the Wind"},
-    {"id": "18", "de": "Hufschlag am Pass", "en": "Hooves on the Pass"},
-    {"id": "19", "de": "Zwei Schatten am Seil", "en": "Two on the Rope"},
-    {"id": "20", "de": "Pfeif auf den Zoll", "en": "Whistle at the Toll"},
+    {"id": "17", "duration": 131, "de": "Feder im Wind", "en": "Feather on the Wind"},
+    {"id": "18", "duration": 147, "de": "Hufschlag am Pass", "en": "Hooves on the Pass"},
+    {"id": "19", "duration": 142, "de": "Zwei Schatten am Seil", "en": "Two on the Rope"},
+    {"id": "20", "duration": 130, "de": "Pfeif auf den Zoll", "en": "Whistle at the Toll"},
   ],
   [ // Weidenbrück
-    {"id": "21", "de": "Der Brückenbauer", "en": "Oak and Willow"},
-    {"id": "22", "de": "Tanz der Frösche", "en": "The Frogs' Wedding"},
-    {"id": "23", "de": "Schilfmeer", "en": "The Reed Sea"},
-    {"id": "24", "de": "Der Wald gibt Antwort", "en": "Answer in the Wood"},
+    {"id": "21", "duration": 169, "de": "Der Brückenbauer", "en": "Oak and Willow"},
+    {"id": "22", "duration": 121, "de": "Tanz der Frösche", "en": "The Frogs' Wedding"},
+    {"id": "23", "duration": 143, "de": "Schilfmeer", "en": "The Reed Sea"},
+    {"id": "24", "duration": 154, "de": "Der Wald gibt Antwort", "en": "Answer in the Wood"},
   ],
   [ // Hochquell
-    {"id": "25", "de": "Wo die Quelle singt", "en": "Where the Spring Sings"},
-    {"id": "26", "de": "Der letzte Docht", "en": "The Last Wick"},
-    {"id": "27", "de": "Die Ziege auf dem Dach", "en": "The Goat on the Roof"},
-    {"id": "28", "de": "Bis die Pässe offen sind", "en": "Till the Pass Is Clear"},
+    {"id": "25", "duration": 142, "de": "Wo die Quelle singt", "en": "Where the Spring Sings"},
+    {"id": "26", "duration": 222, "de": "Der letzte Docht", "en": "The Last Wick"},
+    {"id": "27", "duration": 118, "de": "Die Ziege auf dem Dach", "en": "The Goat on the Roof"},
+    {"id": "28", "duration": 172, "de": "Bis die Pässe offen sind", "en": "Till the Pass Is Clear"},
   ],
 ]
+
+// Both languages share the same arrangement and length in seconds. Use
+// absolute server milliseconds so neither empty rooms nor restarts stop a set.
+const periods = innPrograms.map(list => list.reduce((ms,song) => ms + 1000 * song.duration, 0))
+export function innPosition(station, now) {
+  const list = innPrograms[station]
+  let ms = now % periods[station]
+  for (let index = 0; index < list.length; index++) {
+    const length = list[index].duration * 1000
+    if (ms < length) return { index, time: ms / 1000 }
+    ms -= length
+  }
+}

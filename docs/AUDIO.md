@@ -2,6 +2,15 @@
 
 **25. Dezember 2026 · H01 bestätigt · H02 veröffentlicht · H03 live mit 1.3.7 · H04 abgenommen · H05 Geräteabnahme offen · H06 Kampfmusik live mit 1.3.11 · H07 Weltbosse live mit 1.3.12**
 
+## Durchlaufende Wirtshausmusik · 1.3.57
+
+Jede Band hat ihre eigene Schleife aus vier Liedern. Das Spiel berechnet Titel und Position aus dem Zeitstempel des letzten Weltpakets und der seitdem verstrichenen Zeit. Die eigenständige 3D-Vorschau nutzt die Gerätezeit. Ohne Gäste braucht die Band weder Audiostream noch Server-Timer. Ein Neustart ändert das Programm nicht.
+
+- `innPosition` in [innPrograms.js](../client/innPrograms.js) verwendet die Dauer in Sekunden. Bei Austausch eines Lieds beide Sprachfassungen samt Zeitdateien und Dauer gemeinsam prüfen. Gesang und Bewegung folgen der tatsächlichen Abspielposition.
+- Beim Eintritt, nach dem Laden, nach Unterbrechungen und bei Sprachwechsel wird die laufende Passage gewählt. Alle fünf Sekunden prüft der Spielclient auf einen Titelwechsel oder mehr als 1,5 Sekunden Abweichung. Das fängt auch eine verspätete Weltzeit nach dem Aufwecken eines Tablets ab.
+- **Nächstes Stück** startet für diesen Gast das nächste Lied von vorn. Bis zum Verlassen bleibt die Folge persönlich. Beim nächsten Eintritt gilt wieder die gemeinsame Uhr. Der Hörraum behält die freie Titelauswahl.
+- Geprüft mit den 56 Zeitdateien und in Chromium mit echten MP3s in beiden Sprachen an sieben Orten. Zwei zeitversetzte Einstiege in Lichtfurt, Sprachauswahl, persönlicher Wechsel, leere Gaststube, Hintergrundpause und Schleifenwechsel geprüft. Ein Hörtest auf dem iPad Air bleibt offen.
+
 ## Spezialangriffe · 1.3.16
 
 Pro Waffe haben die drei Spezialangriffe einen eigenen Klang. [Sternlanze](https://eichenwacht.klue.de/angriffe.html?waffe=magic&angriff=1), [Eisblüte](https://eichenwacht.klue.de/angriffe.html?waffe=magic&angriff=2) und [Supernova](https://eichenwacht.klue.de/angriffe.html?waffe=magic&angriff=3) lassen sich über **Mit Ton** in Echtzeit vergleichen. Die Übung spielt einmal am Standort der Figur. Für Fernschüsse meldet erst der Spielserver einen Treffer. Bei deaktiviertem Raumklang bleibt im Spiel der bisherige Klang aktiv.
@@ -24,7 +33,7 @@ Pro Waffe haben die drei Spezialangriffe einen eigenen Klang. [Sternlanze](https
 | Weidenbrück · Zum Schilfboot | 9:47 | Der Brückenbauer / Oak and Willow (2:49)<br>Tanz der Frösche / The Frogs' Wedding (2:01)<br>Schilfmeer / The Reed Sea (2:23)<br>Der Wald gibt Antwort / Answer in the Wood (2:34) |
 | Hochquell · Zum letzten Licht | 10:54 | Wo die Quelle singt / Where the Spring Sings (2:22)<br>Der letzte Docht / The Last Wick (3:42)<br>Die Ziege auf dem Dach / The Goat on the Roof (1:58)<br>Bis die Pässe offen sind / Till the Pass Is Clear (2:52) |
 
-- [x] [Vier Titel je Ort](../client/innPrograms.js), [Abspieler](../client/innMusic.js), [Mischungen und Zeitmarken](../client/innSongs/) und [Tests](../tests/innMusic.test.js). Der Client lädt pro aktivem Titel einen Stereomix und die passende kleine Zeitdatei. Pro Sitzung merkt er sich Titel und Position je Schänke. Der Wechsel der Spielsprache behält die Position bei. „Nächstes Stück“ springt zum nächsten Lied. Nach dem vierten beginnt die örtliche Folge erneut.
+- [x] [Vier Titel je Ort](../client/innPrograms.js), [Abspieler](../client/innMusic.js), [Mischungen und Zeitmarken](../client/innSongs/) und [Tests](../tests/innMusic.test.js). Der Client lädt pro aktivem Titel einen Stereomix und die passende kleine Zeitdatei. Seit 1.3.57 folgt die Wiedergabe beim Eintreten der gemeinsamen Uhr. Der Wechsel der Spielsprache behält die Position bei. „Nächstes Stück“ springt zum nächsten Lied. Nach dem vierten beginnt die örtliche Folge erneut.
 - [x] Die Lautstärke bleibt am Musikregler. Dialoge und Spracherkennung senken die Musik wie bisher. Bei Ladeproblemen stehen die bisherigen Instrumentalprogramme einschließlich der Varianten der Hafenquest bereit. Der Bühnentakt folgt der Wiedergabeposition. Die Sängerin reagiert mit Kopf und Schellentrommel auf die Silben, beim Sprechen pausiert die Gesangsgeste.
 - [x] Alle 56 MP3s auf Länge, Pegel, Credits, Zeitmarken, unterschiedliche Melodien und vorhandene Gesangszeilen geprüft. Stichproben angehört. Isolierter Test in Chromium und WebKit mit allen sieben Orten, Sprachwechsel, Rückkehr, Stummschaltung, Titelende und Überspringen. Das private Album liegt als `H02/Wirtshaus/Wirtshaus.html` mit dem Ordner `Lieder` daneben vor. Arbeitsdateien für weitere Fassungen liegen lokal in `work/h02/album/`.
 - [ ] Hörabnahme auf dem iPad Air, insbesondere bei Hintergrundwechsel, Unterbrechungen, Kampfwechsel und Sprachwiedergabe. Die deutsche Aussprache kann einen Akzent haben. Es gibt noch keine Bewegung einzelner Lippenformen.

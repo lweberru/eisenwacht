@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { musicTransition } from '../client/music.js'
 import { innMusic } from '../client/innMusic.js'
-import { innPrograms } from '../client/innPrograms.js'
+import { innPrograms, innPosition } from '../client/innPrograms.js'
 import { settlements, venues } from '../client/provinces.js'
 import '../client/world.js'
 
@@ -30,6 +30,7 @@ test('Four exclusive bilingual songs per inn, complete media and ordered singer 
         assert.ok(data.subarray(0, 2048).includes('CHiAKi'))
         hashes.add(createHash('sha256').update(data).digest('hex'))
         const timing = JSON.parse(readFileSync(new URL(file + '.json', dir)))
+        assert.equal(track.duration, timing.duration)
         assert.ok(timing.duration > 115 && timing.bar > 1 && timing.bar < 3)
         assert.deepEqual([...new Set(timing.lines.map(([, code]) => code))].sort(), ['1','2','3','4','C'])
         assert.ok(timing.lines.filter(([, code]) => code === 'C').length >= 2)
@@ -74,12 +75,13 @@ function setup(clock = { currentTime: 0 }) {
     setValueAtTime(v) { this.value = v },
   } })
   const fetch = async () => ({ok:true, json: () => ({bar:2, cues:[[2000,2400]]})})
-  const music = innMusic(Object.assign(clock, { createMediaElementSource: gain }), { Audio, fetch }, {}, gain, () => {})
+  const music = innMusic(Object.assign(clock, { createMediaElementSource: gain }), { Audio, fetch }, {}, gain, () => {}, () => clock.now ?? 0)
   return { instances, music, ramps }
 }
 
 test('Room, language, playback, skip, return and mute share one stream and the music bus', async () => {
-  const { instances, music } = setup()
+  const clock = {currentTime:0, now:0}
+  const { instances, music } = setup(clock)
   music.schedule(undefined,'de')
   assert.equal(instances.length, 0)
   assert.ok(music.schedule(0,'de'))
@@ -88,25 +90,31 @@ test('Room, language, playback, skip, return and mute share one stream and the m
   await new Promise(resolve => setImmediate(resolve))
   a.currentTime = 2.2
   assert.ok(music.beat().syllable > .99)
+  clock.now = 3000
   a.currentTime = 3
   assert.deepEqual(music.beat(), {phase:.5,syllable:0})
   music.schedule(0,'en')
   a.onloadedmetadata()
   assert.equal(a.currentTime,3)
   assert.match(music.title(),/Seventh Mug/)
-  for (const id of ['02','03','04','01']) {
+  for (const [i,id] of ['02','03','04','01'].entries()) {
+    clock.now = [122000,279000,403000,556000][i]
     a.onended()
     assert.ok(a.src.endsWith(id+'en.mp3'))
   }
   music.next()
   a.currentTime = 45
   music.schedule(6,'en')
-  assert.match(a.src,/25en\.mp3$/)
+  // At Lichtfurt's wraparound, Hochquell is already in its fourth song.
+  assert.match(a.src,/28en\.mp3$/)
+  a.onloadedmetadata()
+  assert.equal(a.currentTime,74)
   music.schedule(undefined,'en')
   assert.equal(a.src,'')
   music.schedule(0,'en')
   a.onloadedmetadata()
-  assert.equal(a.currentTime,45)
+  assert.match(a.src,/01en\.mp3$/)
+  assert.equal(a.currentTime,0)
   music.suspend(true)
   assert.ok(a.paused)
   assert.equal(music.title(),'')
@@ -340,4 +348,110 @@ test('Kurze Kampfpausen setzen die Musik nicht zurück, Wirtshaus und Menü blei
   assert.equal(choose('fight', 10), 'fight')
   assert.equal(choose('tavern', 10.1), 'tavern')
   assert.equal(choose('gate', 10.2), 'gate')
+})
+
+test('Every inn cycles through the exact bilingual timeline across long absences and restarts', () => {
+  for (const [station,list] of innPrograms.entries()) {
+    const cycle = list.reduce((sum,song)=>sum+song.duration*1000,0)
+    let now = cycle * 3000000
+    for (const [index,song] of list.entries()) {
+      assert.deepEqual(innPosition(station,now),{index,time:0})
+      assert.deepEqual(innPosition(station,now+42050),{index,time:42.05})
+      now += song.duration*1000
+      assert.deepEqual(innPosition(station,now-1),{index,time:song.duration-.001})
+    }
+    assert.deepEqual(innPosition(station,now),{index:0,time:0})
+  }
+})
+
+test('Two guests join the same verse, including delayed metadata and a return after the room was empty', () => {
+  const clock = {currentTime:0, now:145000}
+  const one = setup(clock), two = setup(clock)
+  one.music.schedule(0,'de')
+  const a = one.instances[0]
+  assert.match(a.src,/02de\.mp3$/)
+  clock.now += 1700
+  a.onloadedmetadata()
+  assert.equal(a.currentTime,24.7)
+  two.music.schedule(0,'en')
+  const b = two.instances[0]
+  b.onloadedmetadata()
+  assert.match(b.src,/02en\.mp3$/)
+  assert.equal(b.currentTime,a.currentTime)
+  one.music.next()
+  assert.match(a.src,/03de\.mp3$/)
+  a.currentTime = 8
+  one.music.schedule(0,'en')
+  a.onloadedmetadata()
+  assert.match(a.src,/03en\.mp3$/)
+  assert.equal(a.currentTime,8)
+  assert.match(b.src,/02en\.mp3$/)
+  one.music.schedule(undefined,'en')
+  two.music.schedule(undefined,'en')
+  assert.equal(a.src+b.src,'')
+  clock.now = 465250
+  one.music.schedule(0,'de')
+  a.onloadedmetadata()
+  assert.match(a.src,/04de\.mp3$/)
+  assert.equal(a.currentTime,62.25)
+  assert.equal(one.instances.length,1)
+})
+
+test('An inn catches up after a hidden tab, late stream and stalled playback without switching other music', () => {
+  const clock = {currentTime:0, now:121000}
+  const {music,instances} = setup(clock)
+  music.schedule(0,'de')
+  const a = instances[0], late = a.onloadedmetadata
+  clock.now = 124000
+  late()
+  assert.match(a.src,/02de\.mp3$/)
+  a.onloadedmetadata()
+  assert.equal(a.currentTime,2)
+  a.onwaiting()
+  clock.now += 5000
+  a.onplaying()
+  assert.equal(a.currentTime,7)
+  music.suspend(true)
+  clock.now = 409000
+  music.suspend(false)
+  assert.match(a.src,/04de\.mp3$/)
+  a.onloadedmetadata()
+  assert.equal(a.currentTime,6)
+  clock.now = 555980
+  a.onended()
+  assert.match(a.src,/01de\.mp3$/)
+  clock.now = 556250
+  a.onloadedmetadata()
+  assert.equal(a.currentTime,.25)
+  music.schedule('gate','de')
+  late()
+  assert.match(a.src,/oath\.mp3$/)
+  assert.equal(a.currentTime,0)
+})
+
+test('A fresh server snapshot corrects a stale wake-up clock, with no seeking during ordinary play', () => {
+  const clock = {currentTime:0, now:80000}
+  const {music,instances} = setup(clock)
+  music.schedule(0,'de')
+  const a = instances[0]
+  music.suspend(true)
+  music.suspend(false)
+  clock.currentTime = 6
+  clock.now = 287000
+  music.schedule(0,'de')
+  assert.match(a.src,/03de\.mp3$/)
+  assert.equal(a.currentTime,8)
+  a.currentTime = 13.95
+  clock.currentTime += 6
+  clock.now += 6000
+  music.schedule(0,'de')
+  assert.equal(a.currentTime,13.95)
+  music.next()
+  music.suspend(true,0)
+  music.suspend(true,null)
+  assert.equal(a.src,'')
+  music.suspend(false)
+  music.schedule(0,'de')
+  assert.match(a.src,/03de\.mp3$/)
+  assert.equal(a.currentTime,14)
 })

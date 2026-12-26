@@ -6,6 +6,10 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Durchlaufende Wirtshausmusik · 1.3.57
+
+[Audio](AUDIO.md) · `client/client.js` übergibt die fortgeschriebene Serverzeit an `soundscape`. `client/innPrograms.js` enthält die zweisprachig identischen Laufzeiten. `client/innMusic.js` ermittelt die laufende Passage beim Eintritt und nach Unterbrechungen. Manuelles Weiterschalten gilt bis zum Verlassen nur lokal. Keine neuen Audiodateien, Spielstandfelder oder Netzwerkpakete. Tests in `tests/innMusic.test.js`.
+
 ## Einzelfreigabe · 1.3.56 und MCP 1.4.0
 
 [Bedienung und Installation](../turmwache/README.md) · [MCP](../mcp/README.md). Die erste DOT-Probe bestätigte den Empfang im Chat, die persönliche Entscheidung und den automatischen Abschluss nach zehn stabilen Minuten. Der Text im Chat löst nichts aus. DOT soll das Feld `bestaetigung` privat als klickbaren Link weitergeben. Der zuständige Admin meldet sich pro Entscheidung erneut an. Ausschließlich der getrennte Backup-Helfer darf einen dafür freigegebenen Auftrag verbrauchen. Alle bisherigen Probeentscheidungen bleiben ohne Wirkung. Bei unklarem Ausgang Objekt und Journal prüfen.

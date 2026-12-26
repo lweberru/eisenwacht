@@ -1,9 +1,9 @@
 import { battles, landscapes, overtures } from './recordings.js'
-import { innPrograms } from './innPrograms.js'
+import { innPosition, innPrograms } from './innPrograms.js'
 
 // Reuse at most two streaming elements. Only overlap them during a transition.
-// Keep only a song index and playback time for each room we have visited.
-export function innMusic(ctx, host, output, gain, notify) {
+// Standalone previews use wall time. The game supplies its server clock.
+export function innMusic(ctx, host, output, gain, notify, worldTime = Date.now) {
   const instrumental = gain(output, 1)
   const cursors = new Map()
   let audio, source, volume, current, playing = false, blocked = false, paused = false
@@ -60,7 +60,7 @@ export function innMusic(ctx, host, output, gain, notify) {
           const left = audio.duration - audio.currentTime
           battlePositions.set(current.song, audio.ended || left < 6 ? 0 : audio.currentTime)
         }
-      } else if (audio.readyState && !audio.ended) current.cursor.time = audio.currentTime
+      } else if (!current.live && audio.readyState && !audio.ended) current.cursor.time = audio.currentTime
       audio.onended = audio.onplaying = audio.onwaiting = audio.onerror = audio.onloadedmetadata = audio.onpause = null
       if (blend && playing && !audio.ended && !audio.paused) {
         finishTail()
@@ -79,8 +79,28 @@ export function innMusic(ctx, host, output, gain, notify) {
     current = undefined
     blocked = false
   }
+  // Re-read the clock after loading, buffering, autoplay restrictions or a
+  // hidden tab. A new song may already be playing by the time we can seek.
+  function align(entry, tolerance, buffering = false) {
+    if (!entry.live) return true
+    const pos = innPosition(entry.station, worldTime())
+    if (pos.index !== entry.cursor.index) {
+      // Some decoders signal the end a fraction before the nominal boundary.
+      if (pos.index === entry.previous && entry.list[pos.index].duration - pos.time < .5) return true
+      select(entry.station, entry.lang, 'sync')
+      return false
+    }
+    // A seek can itself emit another playing event on a slow connection.
+    if (buffering && ctx.currentTime < entry.seekUntil) return true
+    if (audio.readyState && pos.time < audio.duration && Math.abs(audio.currentTime - pos.time) > tolerance) {
+      if (buffering) entry.seekUntil = ctx.currentTime + 5
+      audio.currentTime = pos.time
+    }
+    return true
+  }
   function play() {
     if (!current || paused || current.failed) return
+    if (!align(current, .25)) return
     const token = generation
     blocked = false
     audio.play().catch((err) => {
@@ -90,8 +110,10 @@ export function innMusic(ctx, host, output, gain, notify) {
       audible(false)
     })
   }
-  function select(station, lang, skip = false) {
-    if (!skip && current?.station === station) {
+  function select(station, lang, action) {
+    const skip = action === 'skip'
+    const same = current?.station === station
+    if (!action && same) {
       if (current.lang === lang) return
       if (current.battle) {
         current.lang = lang
@@ -102,20 +124,28 @@ export function innMusic(ctx, host, output, gain, notify) {
     const battle = Object.hasOwn(battles, station)
     const blend = !skip && current && current.station !== station && (battle || region) &&
       (current.battle || current.landscape) ? (battle ? .38 : .95) : 0
+    // A personal skip lasts for this visit only, including language changes.
+    const live = Number.isInteger(station) && !skip && (!same || current.live)
+    const previous = action === 'ended' ? current.cursor.index : undefined
     stop(blend)
     const list = battle ? battles[station] : region ? [landscapes[region]] :
       station === 'gate' ? overtures : innPrograms[station]
     if (!list || !host.Audio || !ctx.createMediaElementSource) return
     if (!cursors.has(station)) cursors.set(station, { index: 0, time: 0 })
     const cursor = cursors.get(station)
-    if (!battle && skip) {
+    if (live) {
+      const pos = innPosition(station, worldTime())
+      cursor.index = pos.index === previous && list[pos.index].duration - pos.time < .5
+        ? (pos.index + 1) % list.length : pos.index
+    } else if (!battle && skip) {
       cursor.index = (cursor.index + 1) % list.length
       cursor.time = 0
     }
     const song = list[cursor.index]
     if (battle) cursor.index = (cursor.index + 1) % list.length
     const entry = {
-      station, lang, song, cursor, battle, blend, landscape: !!region, level: region === 'market' ? .72 : .85,
+      station, lang, song, cursor, battle, blend, live, previous, list, landscape: !!region, level: region === 'market' ? .72 : .85,
+      checkAt: ctx.currentTime + 5,
       grace: ctx.currentTime + (tail && !tail.until ? 1.8 : battle ? .2 : region ? .36 : .8),
     }
     current = entry
@@ -130,11 +160,18 @@ export function innMusic(ctx, host, output, gain, notify) {
       }
       audio.onloadedmetadata = () => {
         if (current !== entry) return
+        if (live) return !paused && align(entry, .01)
         const time = battle ? battlePositions.get(song) : cursor.time
         if (time && time < audio.duration) audio.currentTime = time
       }
-      audio.onended = () => { if (entry === current) next() }
-      audio.onplaying = () => { if (current === entry && !paused && !audio.paused) audible(true) }
+      audio.onended = () => {
+        if (entry !== current) return
+        if (live) select(station, lang, 'ended')
+        else next()
+      }
+      audio.onplaying = () => {
+        if (current === entry && !paused && !audio.paused && align(entry, .6, true)) audible(true)
+      }
       audio.onwaiting = () => {
         if (current !== entry) return
         if (!playing && ctx.currentTime < entry.grace) return
@@ -176,10 +213,12 @@ export function innMusic(ctx, host, output, gain, notify) {
       return orchestraTurn.delete(region)
     }
     if (!current) return false
-    select(current.station, current.lang, true)
+    select(current.station, current.lang, 'skip')
     return true
   }
-  function suspend(value) {
+  function suspend(value, station = current?.station) {
+    // Leaving with the music slider at zero must also end a personal skip.
+    if (value && Number.isInteger(current?.station) && current.station !== station) stop()
     if (paused === value) return
     paused = value
     if (paused) {
@@ -225,6 +264,12 @@ export function innMusic(ctx, host, output, gain, notify) {
           }
         }
       } else select(station, lang)
+      // A tablet can resume before the first fresh server snapshot arrives.
+      // Let the audio clock run freely unless we really fell out of step.
+      if (current?.live && playing && !audio.seeking && ctx.currentTime >= current.checkAt) {
+        current.checkAt = ctx.currentTime + 5
+        align(current, 1.5)
+      }
       if (tail && tail.until == null && !playing && current && ctx.currentTime >= current.grace) audible(false)
       // Avoid a stray instrumental downbeat on a fast stream or a track change.
       return playing || !!(current && !current.failed && !blocked && ctx.currentTime < current.grace)
