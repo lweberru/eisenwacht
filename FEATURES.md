@@ -23,6 +23,12 @@
 - [x] „Greift Graurücken nicht an!“ im Regionschat, Team oder in der Gilde veranlasst den Rückzug bei den angesprochenen Figuren. Eine antwortet im selben Kanal. Eine fremde Gruppe mit menschlichen Spielern behält die Entscheidung.
 - [ ] In der Live-Welt die Häufigkeit erfolgreicher KI-Expeditionen und das Ausweichen im Gelände beobachten.
 
+## Push-Meldungen der Turmwache · MCP 1.3.0 · 26. Dezember 2026
+
+- [x] [Betriebsereignisse](mcp/README.md#betriebsereignisse-ab-mcp-130) für die gebundene Verbindung. Signierte Meldungen über neue Störungen, offene Probeentscheidungen, Erholung, Rückfall und Abschluss. Keine automatische Entscheidung. Spielversion 1.3.52 unverändert.
+- [x] 1.399 Spieltests, acht Turmwache-Tests und beide MCP-Rollentests bestanden. Live hat der MCP über den privaten Kanal fünf Ereignisse erkannt. Authentisierter Serverstatus und anonyme Ablehnung geprüft.
+- [ ] Plugin neu scannen und Abo mit Dot testen. Der Stundenabruf bleibt bis zur bestätigten Zustellung im Chat aktiv.
+
 ## Turmwache · 1.3.49 und MCP 1.2.1
 
 - [x] Stündlich aktualisierte Tagesübersicht und befristete Links für Probeentscheidungen über den bestehenden Serverstatus. Vier Tests des Operators und beide MCP-Rollentests bestanden.
