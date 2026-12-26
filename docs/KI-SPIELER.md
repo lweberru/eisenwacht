@@ -26,6 +26,9 @@ Beschluss vom 26. Dezember 2026. Abenteurer dürfen Freunde, Rivalen und verläs
 - [x] **K10 Berufe und Wirtschaft.** Spezialisierung, Marktpreise, Herstellung und Aufträge mit echten Beständen. Angebotsgrenzen gegen Marktflutung, keine abgesprochenen Scheingeschäfte. Gold, Vorräte und Rohstoffe in einer längeren Simulation vergleichen.
 - [x] **K11 Diagnose und Balance** begleitet jede Phase. Admin sieht Aufgabe, Entscheidungsgrund, Beziehungen und Ziele. Isolierte Tests mit zwölf aktiven Figuren, Modell aus und gestört, Laufzeit und Datenwachstum protokollieren. PvP, Wirtschaft und Spielbarkeit am iPad separat beobachten.
 
+- [x] **K12 Teamsuche und Weltbossziel.** Beitrittsanfragen, Vorräte und persönliche Siege. Live mit 1.3.52.
+- [x] **K13 Runenwörter.** Zielwahl, Jagd und reale Werkstattkosten. Live mit 1.3.52.
+
 ## Einstieg in den Code
 
 `server/autonomy.js` verwaltet Zeitpläne und Profile, `client/agents.js` die Verwaltung. `server/decisions.js` priorisiert Notsituationen, Gruppen und freie Ziele. `agentSocial.js` und `agentChat.js` behandeln Dialog und Kanäle. `agentMartial.js`, `agentEvasion.js`, `agentDefeat.js`, `agentGear.js` und `agentRunes.js` enthalten die jeweiligen Spielaktionen. Die neuen Fachmodule sind nach Aufgaben getrennt. Persönlichkeit und Ziele in `personality.js` und `agentGoals.js`, Beziehungen und Briefe in `agentBonds.js` und `agentFriends.js`, Alltag und Markt in `agentDaily.js` und `agentMarket.js`, Taktik, Überfälle und Expeditionen in `agentTactics.js`, `agentOutlaws.js` und `agentDepths.js`. Für Tests isolierte Welten in `tests/agents.test.js` verwenden.
