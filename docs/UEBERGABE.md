@@ -304,6 +304,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 
 ## Letzter bestätigter Stand
 
+Am **26. Dezember 2026** ging **1.3.55** aus [649f189](https://github.com/lweberru/eichenwacht/commit/649f189b196e89fb0bccd89035c35959ac998b20) mit Build `58fc7b864142…` live. [KI-Web](KI-WEB.md) ist in fünf Etappen abgeschlossen. 1.409 Tests bestanden. Beide Sprachfassungen der [Homepage](https://eichenwacht.klue.de/#abenteurer) zeigten beim Live-Test sieben KI-Profile mit zehn Charakterzügen und persönlichem Ziel. Favorit, Filter, Wochenbilanz und 3D-Dialog in Chromium geprüft. Lokal außerdem Touch-Drehung, reduzierte Bewegung, fehlendes WebGL und die sieben Ausrüstungsmodelle getestet. Kein physisches iPad in dieser Prüfung.
+
+OpenTofu hat nur Release und Aktivierung ersetzt. Sicherungen vor und nach dem Update mit Prüfsummen und Ladeprobe bestätigt. Alle 17 vorherigen Chronikeinträge erhalten. Abweichungen bei den verglichenen Spielfeldern nur bei KI-Gepäck und KI-Aufträgen. Konten, Karten und geprüfte menschliche Spielfelder erhalten. HTTPS, ausgelieferte Dateien, WSS und Folgeplan ohne Änderungen bestätigt.
+
+## Vorherige Veröffentlichung 1.3.54
+
 Am **26. Dezember 2026** ging **1.3.54** aus [3ef958a](https://github.com/lweberru/eichenwacht/commit/3ef958af443a1b845dbde2b6dfd7d5d12429143f) mit Build `3707e3cc8f6f…` live. 1.407 Tests bestanden. HTTPS und WSS bestätigt, sieben aktive KI-Profile in beiden Sprachen. Vorher und danach Sicherung und Ladeprobe erfolgreich. Abweichungen nur bei Gepäck, Aufträgen und Fertigkeiten laufender KI-Figuren. Konten, Karten und geprüfte menschliche Spielfelder erhalten. Folgeplan ohne Änderungen.
 
 ## Vorherige Veröffentlichung 1.3.53
