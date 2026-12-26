@@ -6,6 +6,7 @@
 
 - [x] [Adminanmeldung und Einzelfreigabe](turmwache/README.md) für genau einen zusätzlichen verschlüsselten Backup-Upload nach einem vorübergehenden HTTP-Fehler. Separate Bestätigung, Protokoll und Größenkontrolle. Kein Löschlauf und kein Zugriff des Modells auf Befehle.
 - [x] Chromium mit isoliertem Admin, abgelaufene Anmeldung, Widerruf, Neustart, Doppelabruf und simulierte Speicherantworten geprüft. Keine echten Störungen für den Test erzeugt.
+- [x] 1.409 Spieltests, elf Turmwache-Tests und beide MCP-Rollentests bestanden. Live sind Einzelfreigabe, anonyme Ablehnung und der separate Helferkanal geprüft.
 - [ ] Die Wirkung beim nächsten echten, freigegebenen Backup-Vorfall im Journal nachprüfen.
 
 ## Abenteuerchronik und 3D-Profile · 1.3.55

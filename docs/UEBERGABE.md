@@ -308,6 +308,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 
 ## Letzter bestätigter Stand
 
+Am **26. Dezember 2026** gingen [1.3.56 und MCP 1.4.0](https://github.com/lweberru/eichenwacht/commit/02c7a5047bf5df0a7a56e16b3f10fab9265eddc1) mit [Einzelfreigabe](../turmwache/README.md) live. 1.409 Spieltests, elf Turmwache-Tests und zwei MCP-Rollentests bestanden. Chromium mit isoliertem Admin und simuliertem Auftrag geprüft. Live lieferte die Seite ohne Ticket 403, der anonyme MCP 401. Die gebundene Verbindung meldete Einzelfreigabe. Der Helfer war erreichbar und ohne Auftrag. Der erste echte Wiederholungsupload bleibt im Ereignisfall zu prüfen.
+
+OpenTofu ersetzte nur Release und Aktivierung. Vor und nach dem Wechsel Prüfsummen und isolierte Ladeprobe erfolgreich. Abweichungen bei den geprüften Feldern nur bei KI-Gepäck und KI-Aufträgen. Konten und Karten erhalten. Build `9bdf1cbd8ccf…` über HTTPS und WSS bestätigt, Folgeplan leer. Hinweise zu Spielschritt und Neustarts bei mehreren aufeinanderfolgenden Releases stabilisierten sich ohne Reparatur.
+
+## Vorherige Veröffentlichung 1.3.55
+
 Am **26. Dezember 2026** ging **1.3.55** aus [649f189](https://github.com/lweberru/eichenwacht/commit/649f189b196e89fb0bccd89035c35959ac998b20) mit Build `58fc7b864142…` live. [KI-Web](KI-WEB.md) ist in fünf Etappen abgeschlossen. 1.409 Tests bestanden. Beide Sprachfassungen der [Homepage](https://eichenwacht.klue.de/#abenteurer) zeigten beim Live-Test sieben KI-Profile mit zehn Charakterzügen und persönlichem Ziel. Favorit, Filter, Wochenbilanz und 3D-Dialog in Chromium geprüft. Lokal außerdem Touch-Drehung, reduzierte Bewegung, fehlendes WebGL und die sieben Ausrüstungsmodelle getestet. Kein physisches iPad in dieser Prüfung.
 
 OpenTofu hat nur Release und Aktivierung ersetzt. Sicherungen vor und nach dem Update mit Prüfsummen und Ladeprobe bestätigt. Alle 17 vorherigen Chronikeinträge erhalten. Abweichungen bei den verglichenen Spielfeldern nur bei KI-Gepäck und KI-Aufträgen. Konten, Karten und geprüfte menschliche Spielfelder erhalten. HTTPS, ausgelieferte Dateien, WSS und Folgeplan ohne Änderungen bestätigt.
