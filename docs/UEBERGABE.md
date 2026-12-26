@@ -312,6 +312,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 
 ## Letzter bestätigter Stand
 
+Am **26. Dezember 2026** ging **1.3.57** aus [2eb0516](https://github.com/lweberru/eichenwacht/commit/2eb0516bd8dbfff8e346f223047f9161c7804f93) mit Build `a27fd4655578…` live. 1.413 Spieltests bestanden. [Wirtshausmusik](AUDIO.md) in Chromium mit allen sieben Orten und beiden Sprachen in der Testwelt geprüft. Die vier ausgelieferten Skripte waren bytegleich. Die Probe mit dem öffentlichen Abspieler und zwei zeitversetzten Einstiegen bei vorgegebener gemeinsamer Uhr ergab rund 19 ms Abstand der Abspielpositionen. Kein physischer iPad-Test.
+
+OpenTofu ersetzte nur Release und Aktivierung. Vorher und nachher Sicherung, Prüfsummen und Ladeprobe erfolgreich. Abweichung unter den geprüften Spielfeldern nur beim Gepäck einer laufenden KI-Figur. Konten, Karten und geprüfte menschliche Spielfelder erhalten. HTTPS und WSS bestätigt, Folgeplan ohne Änderungen.
+
+## Vorherige Veröffentlichung 1.3.56
+
 Am **26. Dezember 2026** gingen [1.3.56 und MCP 1.4.0](https://github.com/lweberru/eichenwacht/commit/02c7a5047bf5df0a7a56e16b3f10fab9265eddc1) mit [Einzelfreigabe](../turmwache/README.md) live. 1.409 Spieltests, elf Turmwache-Tests und zwei MCP-Rollentests bestanden. Chromium mit isoliertem Admin und simuliertem Auftrag geprüft. Live lieferte die Seite ohne Ticket 403, der anonyme MCP 401. Die gebundene Verbindung meldete Einzelfreigabe. Der Helfer war erreichbar und ohne Auftrag. Der erste echte Wiederholungsupload bleibt im Ereignisfall zu prüfen.
 
 OpenTofu ersetzte nur Release und Aktivierung. Vor und nach dem Wechsel Prüfsummen und isolierte Ladeprobe erfolgreich. Abweichungen bei den geprüften Feldern nur bei KI-Gepäck und KI-Aufträgen. Konten und Karten erhalten. Build `9bdf1cbd8ccf…` über HTTPS und WSS bestätigt, Folgeplan leer. Hinweise zu Spielschritt und Neustarts bei mehreren aufeinanderfolgenden Releases stabilisierten sich ohne Reparatur.
