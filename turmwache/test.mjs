@@ -278,3 +278,123 @@ test('Zielprüfung, Challenge und Fehler ohne Wiederholung', async (t) => {
   }
   assert.equal(r.messages.length, 2)
 })
+
+function drill(t, enabled = true) {
+  let now = Date.now()
+  const path = mkdtempSync(tmpdir() + '/watch-repair-')
+  const open = () => journal(path + '/db', () => now, enabled)
+  let j = open()
+  t.after(() => {
+    j.close()
+    rmSync(path, { recursive: true, force: true })
+  })
+  const disk = { freiMiB: 2000, belegt: 20, inodes: 1 }
+  const job = 'a'.repeat(32)
+  const h = {
+    time: now,
+    game: true,
+    timer: true,
+    mcp: true,
+    nginx: true,
+    mounted: true,
+    readonly: false,
+    kernel: 0,
+    start: 'start',
+    version: '1',
+    pulse: { feedOK: true },
+    tickAge: 1,
+    pulseAge: 1,
+    saveAge: 1,
+    root: disk,
+    releases: disk,
+    world: disk,
+    backupFailed: true,
+    retryJob: job,
+  }
+  host(j, h)
+  const i = j.access('updates').offen.find((x) => x.dienst === 'Backup')
+  const args = { ...i, wahl: 'ja' }
+  return {
+    get j() {
+      return j
+    },
+    args,
+    job,
+    restart() {
+      j.close()
+      j = open()
+    },
+    advance(ms) {
+      now += ms
+    },
+    sample(changes) {
+      j.sample('host', { ...h, time: now, ...changes })
+    },
+    approve: (over = {}) => j.access('freigabe', { ...args, ...over }).angenommen,
+    claim: () => j.worker('abholen', { job }),
+  }
+}
+test('Nur ein bestätigter Auftrag, auch bei Neustart, Doppelabruf und verspätetem Ergebnis', (t) => {
+  const d = drill(t)
+  assert.equal(d.args.aktion, 'backup-upload-v1')
+  assert.equal(d.j.pushNext(0, 'Probeentscheidung angefragt').incident, d.args.fall)
+  assert.deepEqual(d.claim(), {})
+  assert.equal(d.j.access('entscheidung', d.args).angenommen, false)
+  assert.equal(d.approve({ aktion: 'anderer-auftrag' }), false)
+  assert.ok(d.approve())
+  assert.equal(d.approve(), false)
+  assert.equal(d.j.pushNext(0, 'Probeentscheidung angefragt'), undefined)
+  assert.deepEqual(d.j.worker('abholen', { job: 'b'.repeat(32) }), {})
+  d.restart()
+  const r = d.claim()
+  assert.equal(r.fall, d.args.fall)
+  d.restart()
+  assert.deepEqual(d.claim(), {})
+  const receipt = { ...r, status: 'geprüft', bytes: 1234 }
+  assert.equal(d.j.worker('ergebnis', receipt).ok, true)
+  assert.equal(d.j.worker('ergebnis', receipt).ok, false)
+  assert.equal(d.j.report().reparaturen, 1)
+  assert.equal(d.j.access('vorfall', r).reparatur, 'geprüft')
+})
+test('Probe, Ablehnung, Erholung, fehlende Messung, Wechsel und Fristablauf blockieren', (t) => {
+  const sim = drill(t, false)
+  assert.equal(sim.args.aktion, undefined)
+  assert.ok(sim.j.access('entscheidung', sim.args).angenommen)
+  assert.deepEqual(sim.claim(), {})
+  const no = drill(t)
+  assert.ok(no.approve({ wahl: 'nein' }))
+  assert.deepEqual(no.claim(), {})
+  for (const block of [
+    (d) => d.advance(26000),
+    (d) => d.sample({ mounted: false }),
+    (d) => d.sample({ version: '2' }),
+    (d) => d.sample({ retryJob: null }),
+    (d) => d.j.check('Backup', false),
+    (d) => d.j.invalidate('Wartung'),
+    (d) => {
+      d.advance(47000)
+      d.sample({})
+    },
+  ]) {
+    const d = drill(t)
+    assert.ok(d.approve())
+    block(d)
+    assert.deepEqual(d.claim(), {})
+    d.sample({})
+    assert.deepEqual(d.claim(), {})
+  }
+  const timeout = drill(t)
+  timeout.advance(900001)
+  timeout.sample({})
+  assert.equal(timeout.approve(), false)
+})
+test('Bei verlorenem Ergebnis bleibt der Versuch gesperrt und wird als unklar protokolliert', (t) => {
+  const d = drill(t)
+  d.approve()
+  d.claim()
+  d.advance(121000)
+  d.sample({})
+  assert.equal(d.j.access('vorfall', d.args).reparatur, 'unklar')
+  assert.equal(d.j.report().reparaturen, 0)
+  assert.deepEqual(d.claim(), {})
+})

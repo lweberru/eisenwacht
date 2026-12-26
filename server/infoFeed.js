@@ -41,6 +41,20 @@ export function infoFeed({ file, directory, stats, game, output, clock = Date.no
     return owner && !owner.blocked && (r.role === 'mcp_player' || (r.role === 'mcp_reader' && owner.admin))
   }
   const list = () => readers.filter(r => enabled(r) && r.role === 'mcp_reader').map(r => r.name)
+  // Separate, short-lived proofs for the issuer of the DOT reader only.
+  // Never publish the password, account, challenge or raw proof.
+  const proofs = new Map()
+  function operatorLogin(owner, challenge) {
+    if (!latest || damaged || typeof challenge !== 'string' || !/^[a-zA-Z0-9_-]{43}$/.test(challenge)) return
+    const r = readers.find(r => r.role === 'mcp_reader' && r.name.toLowerCase() === 'dot' &&
+      enabled(r) && game.db.accounts[r.issuer] === owner)
+    if (!r) return
+    const code = randomBytes(32).toString('base64url')
+    const hash = createHash('sha256').update(challenge + '.' + code).digest('hex')
+    proofs.set(r.id, { hash, until: clock() + 120000 })
+    publish()
+    return code
+  }
   function publish() {
     const event = game.events.snapshot()
     const {today, days} = stats.report()
@@ -54,8 +68,10 @@ export function infoFeed({ file, directory, stats, game, output, clock = Date.no
         wave: event.wave, waves: event.waves, remaining: event.remaining } : null,
     }
     const now = clock()
+    for (const [id, proof] of proofs)
+      if (proof.until <= now || !readers.some(r => r.id === id && enabled(r))) proofs.delete(id)
     const grants = readers.filter(enabled).map(({ id, role, hash, until }) =>
-      ({ id, role, ...(until > now ? { hash, until } : {}) }))
+      ({ id, role, operator: proofs.get(id), ...(until > now ? { hash, until } : {}) }))
     write(output, { schema: 1, at: now, grants, today, days, servers, world, players: latest }, 0o640)
   }
   let latest = null
@@ -82,6 +98,6 @@ export function infoFeed({ file, directory, stats, game, output, clock = Date.no
     if (latest) publish()
     return personal ? { knowledgeAccess: true, code } : { readers: list(), code }
   }
-  return { sample, list, change: (owner, action, name) => change(owner, action, name),
+  return { sample, list, operatorLogin, change: (owner, action, name) => change(owner, action, name),
     personal: (owner, action) => change(owner, action, 'Spielwissen', 'mcp_player') }
 }

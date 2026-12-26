@@ -7,7 +7,7 @@ const kinds = new Map([
     'betrieb.freigabe_noetig',
     [
       'Probeentscheidung angefragt',
-      'Eine Probeentscheidung ist offen. Nur den Betreiber informieren, nie selbst bestätigen.',
+      'Eine Entscheidung ist offen. Nur den Betreiber informieren, nie selbst bestätigen.',
     ],
   ],
   ['betrieb.stoerung', ['Erkannt', 'Die Turmwache hat eine neue Störung erkannt.']],

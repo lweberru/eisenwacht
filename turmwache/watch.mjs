@@ -5,7 +5,8 @@ import { journal } from './journal.mjs'
 import { external, host, self } from './monitor.mjs'
 import { github, analyse } from './triage.mjs'
 const read = (k) => readFileSync(process.env.CREDENTIALS_DIRECTORY + '/' + k)
-const j = journal(process.env.STATE_DIRECTORY + '/betrieb.sqlite')
+const enabled = process.env.BACKUP_RETRY === '1'
+const j = journal(process.env.STATE_DIRECTORY + '/betrieb.sqlite', Date.now, enabled)
 let push
 try {
   push = subscriptions(process.env.STATE_DIRECTORY + '/push.sqlite', j)
@@ -33,8 +34,9 @@ const app = createServer(
         req.method !== 'POST' ||
         !(
           (peer === 'collector' && op === 'host') ||
+          (peer === 'repair' && ['abholen', 'ergebnis'].includes(op)) ||
           (peer === 'dot' &&
-            (pushOps.has(op) || ['updates', 'vorfall', 'verlauf', 'entscheidung'].includes(op)))
+            (pushOps.has(op) || ['updates', 'vorfall', 'verlauf', 'entscheidung', 'freigabe'].includes(op)))
         )
       )
         throw Error()
@@ -46,11 +48,19 @@ const app = createServer(
       }
       const args = JSON.parse(body)
       let reply
-      if (op === 'host') {
-        j.atomic(() => host(j, args))
+      if (peer === 'repair') reply = j.worker(op, args)
+      else if (op === 'host') {
+        j.atomic(() => {
+          host(j, args)
+          j.revalidate()
+        })
         reply = { ok: true }
       } else if (pushOps.has(op) && push) {
-        reply = { modus: 'Beobachtung', ausfuehrung: false, ...(await push.handle(op, args)) }
+        reply = {
+          modus: enabled ? 'Einzelfreigabe' : 'Beobachtung',
+          ausfuehrung: false,
+          ...(await push.handle(op, args)),
+        }
       } else {
         if (pushOps.has(op)) throw Error()
         reply = j.access(op, args)
@@ -64,7 +74,7 @@ const app = createServer(
   },
 )
 app.listen(8844, process.env.WATCH_IP)
-j.event(null, 'Turmwache gestartet', 'Beobachtung. Keine Reparaturfunktion vorhanden.')
+j.event(null, 'Turmwache gestartet', enabled ? 'Backup-Upload mit Adminfreigabe aktiviert.' : 'Beobachtung.')
 function loop(label, seconds, fn) {
   async function cycle() {
     const t = Date.now()

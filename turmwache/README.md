@@ -1,6 +1,20 @@
-# Turmwache · Beobachtungsmodus
+# Turmwache · Beobachtung und Einzelfreigabe
 
-Die Turmwache überwacht Eichenwacht auf einer eigenen Maschine. Sie kann weder das Spiel steuern noch GitHub verändern. Probeentscheidungen werden nur im Betriebsjournal gespeichert. Ein Umschalter für echte Reparaturen existiert nicht.
+Die Turmwache überwacht Eichenwacht auf einer eigenen Maschine. Standardmäßig beobachtet sie nur. Mit dem separat eingerichteten Backup-Helfer ist nach persönlicher Freigabe ein einzelner verschlüsselter Upload möglich. Probeentscheidungen bleiben dauerhaft wirkungslos. Modell, MCP-Werkzeuge und GitHub können keine Maßnahmen starten.
+
+## Einmaliger Backup-Upload
+
+1. Nur ein abgewiesener PUT mit HTTP 429, 500, 502, 503 oder 504 beendet den regulären Job mit Status 75. Ungewisse Netzwerkfehler, Aufbewahrung, fehlender Timer oder unklare Daten bleiben manuell zu klären. Der Helfer wartet bis zu 17 Minuten. Er übermittelt die Kennung genau dieses fehlgeschlagenen Laufs über sein eigenes Clientzertifikat.
+2. Die Turmwache bindet den Vorschlag `backup-upload-v1` an Fall, Lauf, Version und Spielstart. Frist 15 Minuten. Der private Link führt zur Admin-Anmeldung. Eine Zustimmung gilt nur für den angezeigten Eingriff. Ablehnung, geänderte Lage, Erholung, Wiederholung innerhalb eines Tages oder veraltete Messwerte sperren den Versuch.
+3. Der Helfer muss die Freigabe innerhalb von 45 Sekunden abholen. Das Journal reserviert sie atomar vor der Antwort. Innerhalb von höchstens zehn weiteren Sekunden und vor Fristende prüft der Helfer lokal Backupstatus, aktuelle Speicherung, Datenträger, Platz und Dienste erneut. `/run/turmwache-pause` blockiert neue Uploads. Ein laufender Upload wird dadurch nicht abgebrochen.
+4. Der Helfer verschlüsselt die aktuelle Welt und sendet genau einen PUT mit Überschreibschutz und eine HEAD-Abfrage zur Größenkontrolle. Kein Listen oder Löschen. Die normalen Aufbewahrungsregeln beim nächsten regulären Lauf bleiben erhalten. Ein erfolgreich geprüfter Upload zählt im Bericht. Eine Wiederherstellungsprobe ist separat erforderlich.
+5. Ohne Ergebnis nach zwei Minuten markiert das Journal den Versuch als unklar. Objektbestand und Dienstjournal manuell prüfen. Niemals erneut automatisch anstoßen. Ein bestätigter Ersatzupload lässt die ursprüngliche systemd-Fehlermeldung zu Diagnosezwecken stehen. Der Messdienst ordnet die Bestätigung genau diesem Lauf zu. Der Fall schließt nach zehn stabilen Minuten.
+
+### Installation und Abschalten
+
+Auf der Turmwache `repair.mjs` mit dem Journal installieren. Auf dem Spielserver benötigt der Sensor `backup-state.mjs`. Der Helfer braucht die lesbaren Dateien `backup-state.mjs`, `repair.mjs`, `retry.mjs`, die Unit `turmwache-retry.service` und ein eigenes mTLS-Clientzertifikat mit CN `repair`. Er läuft unter dem bestehenden Sicherungskonto mit derselben Speicherverbindung. Seine Programmlogik enthält keinen Löschlauf. Der Speicherzugang des Sicherungskontos selbst hat weiter die Rechte des regulären Jobs. Die Unit nur per `OnFailure=turmwache-retry.service` in einem Drop-in von `eichenwacht-backup.service` anfordern. Keine zeitgesteuerten Uploads durch die Turmwache.
+
+Erst nach Aktualisierung von Spiel, Messdienst und MCP 1.4.0 mit gültiger DOT-Bindung auf der Turmwache `BACKUP_RETRY=1` setzen und den Beobachter neu starten. Zum Abschalten die Variable entfernen und den Beobachter neu starten. Bereits reservierte Aufträge im Journal prüfen. Vor einem Rückbau zuerst die Freigaben deaktivieren und den Helfer auslaufen lassen.
 
 ## Datenfluss
 
@@ -16,7 +30,7 @@ Nur die Kombination aus explizit eingerichtetem Admin-Lesezugang und gebundenem 
 
 1. `betrieb_updates` mit der zuletzt verarbeiteten Ereignisnummer in `seit`. Solange `weitere` gilt, mit `stand` fortsetzen. Bei einer Lücke die offenen Fälle mit dem Verlauf abgleichen. Messzeiten prüfen. Fehlende Daten bedeuten „unbekannt“.
 2. `betrieb_vorfall` mit der numerischen Fallnummer zeigt Befund, Maßnahmen, Entscheidungen und frühere Fälle. `betrieb_verlauf` liefert die Chronik rückwärts mit `vor` als exklusiver Grenze.
-3. `betrieb_entscheiden` gibt für einen offenen Vorschlag einen privaten, befristeten Link aus. DOT darf ihn nur dem Betreiber zeigen. Der Aufruf und das Öffnen des Links haben keine Entscheidungswirkung. Erst der Klick auf der Bestätigungsseite sendet die Probeentscheidung. Den persönlichen Link vertraulich halten. Er ist bis zum Ablauf übertragbar und reicht ausdrücklich nicht zur Autorisierung echter Maßnahmen.
+3. `betrieb_entscheiden` liefert für einen offenen Vorschlag einen privaten, befristeten Link. Im privaten Chat als klickbaren Link anzeigen. Ohne Ticket gibt die Seite HTTP 403 zurück. Der Besitzer des Tickets muss sich mit dem Admin-Konto anmelden, das den gebundenen Zugang DOT eingerichtet hat. Die Anmeldung läuft über den Spielserver. Der MCP prüft den kurzlebigen Nachweis im Export und die aktive OAuth-Verbindung vor der Anzeige und der Entscheidung. Erst der ausdrückliche Klick nach der Anmeldung bestätigt die konkrete Maßnahme. Bei fehlendem Spielzugang ist nur manuelle Hilfe möglich.
 4. DOT meldet neue Fälle, Erholung, Wiederholung und Abschluss. Der Betreiber erhält einen Hinweis bei fehlendem Kontakt. Der stündliche Abruf bleibt parallel zur Push-Zustellung aktiv.
 
 ## Ereignisse ab MCP 1.3.0

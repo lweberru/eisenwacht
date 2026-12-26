@@ -542,6 +542,12 @@ export function accounts({ pulse, feed, stats, game, file, save, voices, stt, re
       if (a.blocked) return fail('Dieses Konto wurde gesperrt.')
       if (input.dashboard === true && op === 'login') {
         if (!a.admin) return fail('Nur für Administratoren.')
+        if (input.turmwache !== undefined) {
+          // A fresh dashboard login, without a persistent dashboard session.
+          const code = feed?.operatorLogin(a, input.turmwache)
+          if (!code) return fail('Nur für die Administration des verbundenen Betriebszugangs.')
+          return send({ turmwache: code })
+        }
         c.dashboard = true
         c.acc = a
         return send({ traffic: stats.report(), readers: feed?.list() })

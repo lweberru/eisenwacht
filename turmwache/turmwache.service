@@ -1,5 +1,5 @@
 [Unit]
-Description=Eichenwacht Turmwache (Beobachtungsmodus)
+Description=Eichenwacht Turmwache
 After=network-online.target
 Wants=network-online.target
 [Service]

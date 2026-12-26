@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -36,7 +37,24 @@ test('Informationsdienst erhält nur Kennzahlen, Freigaben sind widerrufbar und 
   assert.equal(r.world.event.title,'Orkbande')
   assert.ok(r.grants[0].hash)
   for(const text of ['privateID','privateName','secret','points',code])assert.ok(!JSON.stringify(r).includes(text))
+  const challenge = 'z'.repeat(43)
+  assert.equal(feed.operatorLogin({...owner}, challenge), undefined)
+  assert.equal(feed.operatorLogin(owner, 'short'), undefined)
+  const proof = feed.operatorLogin(owner, challenge)
+  assert.ok(proof)
+  const hash = createHash('sha256').update(challenge + '.' + proof).digest('hex')
+  assert.equal(read().grants[0].operator.hash, hash)
+  assert.ok(!JSON.stringify(read()).includes(proof))
+  owner.blocked = true
+  feed.sample(players)
+  assert.equal(read().grants.length, 0)
+  owner.blocked = false
+  feed.sample(players)
+  assert.equal(read().grants[0].operator, undefined)
+  assert.ok(feed.operatorLogin(owner, challenge))
   now+=601000
+  feed.sample(players)
+  assert.equal(read().grants[0].operator, undefined)
   const restored=infoFeed(args)
   restored.sample(players)
   assert.equal(read().grants[0].hash,undefined)

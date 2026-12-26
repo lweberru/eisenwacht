@@ -1,3 +1,4 @@
+import { backupState } from './backup-state.mjs'
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { request } from 'node:https'
@@ -39,12 +40,31 @@ const logs = (since, pattern, ...args) => {
 let cached,
   last = 0
 function slow() {
+  const state = backupState()
   const b = logs('3 days ago', 'Backup hochgeladen:', '-u', 'eichenwacht-backup.service', '-n', '1')
-  const uploaded = Number(b.at(-1)?.split('.')[0])
+  const repaired = logs(
+    '3 days ago',
+    'Turmwache Upload bestätigt [a-f0-9]{32}$',
+    '-u',
+    'turmwache-retry.service',
+    '-n',
+    '1',
+  )
+  const timestamp = (line) => Number(line?.split('.')[0]) || 0
+  const uploaded = Math.max(timestamp(b.at(-1)), timestamp(repaired.at(-1)))
+  const resolved = !!state.job && !!repaired.at(-1)?.endsWith(' ' + state.job)
+  const failed = cmd('systemctl', '--failed', '--no-pager', '--plain', '--no-legend')
+    .split('\n')
+    .filter(Boolean)
   return {
     backup: uploaded ? new Date(uploaded * 1000).toISOString() : null,
-    backupFailed:
-      cmd('systemctl', 'show', '-p', 'Result', '--value', 'eichenwacht-backup.service') !== 'success',
+    backupFailed: state.failed && !resolved,
+    retryJob:
+      !resolved &&
+      state.job &&
+      cmd('systemctl', 'show', '-p', 'ActiveState', '--value', 'turmwache-retry.service') === 'activating'
+        ? state.job
+        : null,
     starts: logs('10 min ago', 'Started eichenwacht.service', '-u', 'eichenwacht.service').length,
     modelErrors: logs(
       '5 min ago',
@@ -54,8 +74,7 @@ function slow() {
     ).length,
     kernel: logs('5 min ago', 'Out of memory|oom-kill|I/O error|EXT4-fs error|segfault|Killed process', '-k')
       .length,
-    failed: cmd('systemctl', '--failed', '--no-pager', '--plain', '--no-legend').split('\n').filter(Boolean)
-      .length,
+    failed: failed.filter((l) => !resolved || !/^eichenwacht-backup\.service\s/.test(l)).length,
   }
 }
 function sample() {

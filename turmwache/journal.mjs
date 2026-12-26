@@ -1,3 +1,4 @@
+import { repairs, action, proposal } from './repair.mjs'
 import { DatabaseSync } from 'node:sqlite'
 import { randomUUID } from 'node:crypto'
 
@@ -11,7 +12,7 @@ export const playbooks = {
 }
 const iso = (n) => new Date(n).toISOString()
 const day = 86400000
-export function journal(path, clock = Date.now) {
+export function journal(path, clock = Date.now, enabled = false) {
   const db = new DatabaseSync(path)
   db.exec(`
     PRAGMA journal_mode=WAL;
@@ -24,6 +25,8 @@ export function journal(path, clock = Date.now) {
     CREATE UNIQUE INDEX IF NOT EXISTS current ON incidents(topic) WHERE closed IS NULL;
     CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY AUTOINCREMENT,t INTEGER,incident INTEGER,kind TEXT,detail TEXT);
     CREATE INDEX IF NOT EXISTS timeline ON events(incident,seq);
+    CREATE TABLE IF NOT EXISTS repairs(incident INTEGER PRIMARY KEY, job TEXT UNIQUE, version TEXT, start TEXT,
+      phase TEXT, approved INTEGER, claimed INTEGER);
     CREATE TABLE IF NOT EXISTS state(k TEXT PRIMARY KEY, v TEXT);
   `)
   const run = (sql, ...args) => db.prepare(sql).run(...args)
@@ -51,6 +54,7 @@ export function journal(path, clock = Date.now) {
     return row && { at: iso(row.t), ...JSON.parse(row.data) }
   }
   const active = (topic) => get('SELECT * FROM incidents WHERE topic=? AND closed IS NULL', topic)
+  const repair = repairs({ get, run, rows, event, last, clock, enabled })
   function expire() {
     const data = last('host')
     if (data && clock() - Date.parse(data.at) > 35000) invalidate('Messwerte veraltet')
@@ -58,6 +62,7 @@ export function journal(path, clock = Date.now) {
       run("UPDATE incidents SET vote='abgelaufen' WHERE id=?", i.id)
       event(i.id, 'Frist abgelaufen', 'Keine Ausführung')
     }
+    repair.expire()
   }
   function check(topic, failure, reason, delay = 0, context = '') {
     const t = clock(),
@@ -72,7 +77,7 @@ export function journal(path, clock = Date.now) {
           t,
           i.id,
         )
-        event(i.id, 'Erholung', 'Signal wieder normal. Keine Reparatur ausgeführt.')
+        event(i.id, 'Erholung', 'Signal wieder normal. Maßnahmen siehe Verlauf.')
       } else if (t - i.stable >= 600000) {
         run('UPDATE incidents SET closed=? WHERE id=?', t, i.id)
         event(i.id, 'Abgeschlossen', 'Zehn Minuten stabil')
@@ -106,12 +111,15 @@ export function journal(path, clock = Date.now) {
     event(id, 'Erkannt', reason)
     if (context) event(id, 'Kontext', context)
     if (recent) event(id, 'Eskalation', 'Wiederholung von EW-' + recent.id + ' binnen 24 h. Manuell prüfen.')
-    if (request) event(id, 'Probeentscheidung angefragt', playbooks[topic])
+    if (request && !(topic === 'Backup' && repair.propose(id)))
+      event(id, 'Probeentscheidung angefragt', playbooks[topic])
     return id
   }
   function describe(i) {
     if (!i) throw Error('Unbekannter Fall')
+    const r = repair.find(i.id)
     return {
+      ...(r ? { aktion: action, reparatur: r.phase } : {}),
       fall: i.id,
       dienst: i.topic,
       seit: iso(i.opened),
@@ -120,11 +128,12 @@ export function journal(path, clock = Date.now) {
       status: i.closed ? 'geschlossen' : i.stable ? 'stabilisiert' : 'offen',
       entscheidung: i.vote,
       ...(i.request && !i.vote && i.until > clock()
-        ? { anfrage: i.request, frist: iso(i.until), vorschlag: playbooks[i.topic] }
+        ? { anfrage: i.request, frist: iso(i.until), vorschlag: r ? proposal : playbooks[i.topic] }
         : {}),
     }
   }
   function invalidate(reason) {
+    repair.expire(reason)
     for (const i of rows('SELECT id FROM incidents WHERE request IS NOT NULL AND vote IS NULL')) {
       run("UPDATE incidents SET vote='verfallen' WHERE id=?", i.id)
       event(i.id, 'Anfrage ungültig', reason)
@@ -155,7 +164,7 @@ export function journal(path, clock = Date.now) {
       ...peak,
       neueFaelle: cases.anzahl,
       letzterUpload: last('host')?.backup ?? null,
-      reparaturen: 0,
+      reparaturen: get("SELECT count(*) n FROM repairs WHERE claimed>=? AND phase='geprüft'", now - day).n,
     }
     sample('bericht', d)
     return d
@@ -163,20 +172,34 @@ export function journal(path, clock = Date.now) {
   function access(op, args = {}) {
     return atomic(() => {
       expire()
-      const base = { modus: mode, zeit: iso(clock()), ausfuehrung: false }
+      const base = { modus: enabled ? 'Einzelfreigabe' : mode, zeit: iso(clock()), ausfuehrung: false }
       const { fall, anfrage, wahl } = args
-      if (op === 'entscheidung') {
+      if (op === 'entscheidung' || op === 'freigabe') {
         const i = get('SELECT * FROM incidents WHERE request=? AND id=?', anfrage, fall)
-        if (!i || i.closed || i.vote || i.stable || i.until <= clock() || !['ja', 'nein'].includes(wahl)) {
-          event(i?.id ?? null, 'Abgewiesen', 'Ungültige oder erledigte Probeentscheidung')
+        const r = i && repair.find(i.id)
+        const valid = r
+          ? op === 'freigabe' && args.aktion === action && r.phase === 'offen'
+          : op === 'entscheidung' && !args.aktion
+        if (
+          !valid ||
+          !i ||
+          i.closed ||
+          i.vote ||
+          i.stable ||
+          i.until <= clock() ||
+          !['ja', 'nein'].includes(wahl)
+        ) {
+          event(i?.id ?? null, 'Abgewiesen', 'Ungültige oder erledigte Entscheidung')
           return { ...base, angenommen: false }
         }
         run('UPDATE incidents SET vote=? WHERE id=?', wahl, fall)
-        event(
-          fall,
-          'Probeentscheidung über DOT',
-          wahl === 'ja' ? 'Zustimmung zur Simulation. Keine Ausführung.' : 'Abgelehnt. Keine Ausführung.',
-        )
+        if (r) repair.decide(fall, wahl === 'ja')
+        else
+          event(
+            fall,
+            'Probeentscheidung über DOT',
+            wahl === 'ja' ? 'Zustimmung zur Simulation. Keine Ausführung.' : 'Abgelehnt. Keine Ausführung.',
+          )
         return { ...base, angenommen: true, fall, wahl }
       }
       const history = (condition, values) =>
@@ -234,19 +257,26 @@ export function journal(path, clock = Date.now) {
         clock() - 180 * day,
         clock() - 180 * day,
       )
+      run(
+        'DELETE FROM repairs WHERE incident IN (SELECT id FROM incidents WHERE closed<?)',
+        clock() - 180 * day,
+      )
       run('DELETE FROM incidents WHERE closed<?', clock() - 180 * day)
     })
   }
   return {
+    revalidate: () => repair.expire(),
+    worker: (op, args) => atomic(() => repair.worker(op, args)),
     pushHead: () => get('SELECT max(seq) n FROM events').n || 0,
     pushNext: (seq, kind) =>
       get(
         `SELECT e.seq,e.t,e.incident FROM events e
-      JOIN incidents i ON i.id=e.incident WHERE e.seq>? AND e.kind=?
-      AND (e.kind!='Probeentscheidung angefragt' OR
+      JOIN incidents i ON i.id=e.incident WHERE e.seq>? AND (e.kind=? OR (?='Probeentscheidung angefragt' AND e.kind='Freigabe angefragt'))
+      AND (e.kind NOT IN ('Probeentscheidung angefragt','Freigabe angefragt') OR
         (i.request IS NOT NULL AND i.vote IS NULL AND i.until>? AND i.stable IS NULL AND i.closed IS NULL))
       ORDER BY e.seq LIMIT 1`,
         seq,
+        kind,
         kind,
         clock(),
       ),

@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs'
 import { request } from 'node:https'
-import { randomBytes } from 'node:crypto'
+import { createHash, randomBytes } from 'node:crypto'
 import { z } from 'zod'
 import express from 'express'
 
 // The ordinary reader grant cannot write. Only a separate, human POST can
-// record a non-executable simulation. No HTTP path can request a repair.
+// record a decision after a fresh login by the admin who issued the reader grant.
 export function configuredOperator() {
   if (!process.env.WATCH_IP) return
   const read = (k) => readFileSync(process.env.CREDENTIALS_DIRECTORY + '/' + k)
@@ -39,7 +39,8 @@ export function configuredOperator() {
             try {
               if (res.statusCode !== 200) throw Error()
               const data = JSON.parse(body)
-              if (data.modus !== 'Beobachtung' || data.ausfuehrung !== false) throw Error()
+              if (!['Beobachtung', 'Einzelfreigabe'].includes(data.modus) || data.ausfuehrung !== false)
+                throw Error()
               ok(data)
             } catch {
               fail(Error())
@@ -55,58 +56,191 @@ export function configuredOperator() {
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';')
 const nonce = () => randomBytes(32).toString('base64url')
 const route = '/mcp-consent/turmwache'
-export function observer(app, origin, opts, valid) {
+// Runs in the browser. Account credentials go only to the existing game login.
+// The HTTP form has no named password or username field.
+function login(challenge, seal) {
+  history.replaceState(null, '', location.pathname)
+  const form = document.querySelector('form')
+  const msg = document.querySelector('[role=status]')
+  const button = form.querySelector('button')
+  const ws = new WebSocket(location.origin.replace(/^http/, 'ws') + '/welt')
+  let key,
+    busy = false
+  ws.onclose = () => {
+    button.disabled = true
+    msg.textContent = 'Verbindung beendet. Bitte DOT-Link erneut öffnen.'
+  }
+  ws.onmessage = ({ data }) => {
+    const m = JSON.parse(data)
+    if (m.challenge) {
+      key = Uint8Array.from(atob(m.challenge), (c) => c.charCodeAt(0))
+      if (!busy) {
+        button.disabled = false
+        msg.textContent = ''
+      }
+    }
+    if (m.accountError || m.traffic) {
+      busy = false
+      button.disabled = false
+      msg.textContent = 'Anmeldung fehlgeschlagen. Prüfe Konto und Adminrechte.'
+    }
+    if (m.turmwache) {
+      form.elements.code.value = m.turmwache
+      form.submit()
+    }
+  }
+  form.onsubmit = (e) => {
+    e.preventDefault()
+    if (busy || !key) return
+    busy = true
+    button.disabled = true
+    msg.textContent = 'Anmeldung läuft …'
+    const pw = document.querySelector('#password')
+    ws.send(
+      JSON.stringify(
+        seal(
+          {
+            op: 'login',
+            dashboard: true,
+            turmwache: challenge,
+            name: document.querySelector('#user').value.trim(),
+            password: pw.value,
+          },
+          key,
+        ),
+      ),
+    )
+    pw.value = ''
+  }
+  window.onpagehide = () => ws.close()
+}
+
+export function observer(app, origin, opts, valid, admin) {
   if (!opts) return () => null
   const tickets = new Map()
   const check = (k) => {
     const v = tickets.get(k)
-    if (v && Date.now() < v.expires && valid(v.grant)) return v
+    try {
+      if (v && Date.now() < v.expires && valid(v.grant)) return v
+    } catch {
+      /* No current game export. Keep the page closed. */
+    }
   }
+  // Each browser gets its own challenge. A forwarded ticket alone never
+  // discloses an incident and is insufficient even for a refusal.
+  const sessions = new Map()
   const header =
-    '<html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Turmwache · Probeentscheidung</title><style>body{background:#102329;color:#faf4db;max-width:38rem;margin:6vh auto;padding:1rem;font:18px/1.5 system-ui}h1,strong{color:#e7c680}button{background:#e7c680;color:#102329;padding:1em;font:inherit;border:0;border-radius:8px;margin:.3rem}</style><h1>Turmwache</h1><p><strong>Beobachtungsmodus</strong> · Es wird keine Reparatur ausgeführt.</p>'
+    '<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Turmwache · Eichenwacht</title><style>body{background:#102329;color:#faf4db;max-width:36rem;margin:6vh auto;padding:1rem;font:18px/1.5 system-ui}h1,strong{color:#e7c680}input,button{box-sizing:border-box;font:inherit;border:0;border-radius:8px;padding:.65rem;margin:.5rem 0}input{display:block;width:100%}button{background:#e7c680;color:#102329;cursor:pointer}button+button{background:#dce1dc;margin-left:.5rem}</style><h1>Turmwache</h1>'
+  const denied = (res) =>
+    res.status(403).send(header + 'Zugang ungültig oder abgelaufen. Bitte den aktuellen Link in DOT öffnen.')
+  const cookie = '__Host-ew-operator'
   app.get(route, (req, res) => {
     res.set('Referrer-Policy', 'strict-origin')
-    const t = check(req.query.ticket)
-    if (!t) return res.status(403).send(header + 'Link ungültig oder abgelaufen. Bitte DOT erneut fragen.')
+    const key = req.query.ticket
+    const t = check(key)
+    if (!t) return denied(res)
+    for (const [k, v] of sessions) if (v.until <= Date.now()) sessions.delete(k)
+    if (sessions.size >= 128) return res.sendStatus(429)
+    const sid = nonce(),
+      challenge = nonce(),
+      script = nonce()
+    sessions.set(sid, { key, challenge, until: Math.min(t.expires, Date.now() + 180000) })
+    res.cookie(cookie, sid, { httpOnly: true, secure: true, sameSite: 'strict', path: '/', maxAge: 180000 })
+    res.set(
+      'Content-Security-Policy',
+      "default-src 'none'; script-src 'nonce-" +
+        script +
+        "' 'strict-dynamic'; connect-src 'self' " +
+        origin.replace(/^http/, 'ws') +
+        "; frame-ancestors 'none'; form-action 'self'; base-uri 'none'; style-src 'unsafe-inline'",
+    )
     res.send(
       header +
-        '<h2>EW-' +
-        t.fall +
-        ' · ' +
-        esc(t.dienst) +
-        '</h2><p>' +
-        esc(t.befund) +
-        '</p><p>' +
-        esc(t.vorschlag) +
-        '</p><p>Gültig bis ' +
-        esc(t.frist) +
-        '</p><form method="post" action="' +
+        '<p>Melde dich mit dem Admin-Konto an, das DOT eingerichtet hat. Danach kannst du den Vorschlag prüfen.</p>' +
+        '<form method="post" action="' +
         route +
-        '"><input type="hidden" name="proof" value="' +
-        t.proof +
-        '"><button name="wahl" value="ja">Probeweise zustimmen</button><button name="wahl" value="nein">Ablehnen</button></form>',
+        '"><label>Kontoname<input id="user" autocomplete="username" required maxlength="24"></label>' +
+        '<label>Passwort<input type="password" id="password" autocomplete="current-password" required maxlength="128"></label>' +
+        '<input type="hidden" name="code"><button disabled>Anmelden</button><p role="status">Verbindung wird aufgebaut …</p></form>' +
+        '<script nonce="' +
+        script +
+        '" src="/vendor/nacl.js"></script><script type="module" nonce="' +
+        script +
+        '">' +
+        "import { sealAccountRequest } from '/accountRequest.js'\n" +
+        `(${login})("${challenge}",sealAccountRequest)</script>`,
     )
   })
   app.post(route, express.urlencoded({ extended: false, limit: '1kb' }), async (req, res) => {
-    if (req.get('origin') !== origin || !['ja', 'nein'].includes(req.body?.wahl)) return res.sendStatus(403)
-    const key = [...tickets].find(([, v]) => v.proof === req.body.proof)?.[0]
-    const t = check(key)
-    if (!t) return res.status(403).send(header + 'Diese Anfrage ist nicht mehr gültig.')
-    tickets.delete(key)
+    res.set('Referrer-Policy', 'strict-origin')
+    if (req.get('origin') !== origin) return denied(res)
+    const sid = req.headers.cookie
+      ?.split(/; */)
+      .find((c) => c.startsWith(cookie + '='))
+      ?.slice(cookie.length + 1)
+    const s = sessions.get(sid)
+    const t = check(s?.key)
+    if (!s || !t || s.until <= Date.now()) return denied(res)
+    if (!s.proof) {
+      const code = req.body?.code
+      if (typeof code !== 'string' || !/^[a-zA-Z0-9_-]{43}$/.test(code)) return denied(res)
+      s.hash = createHash('sha256')
+        .update(s.challenge + '.' + code)
+        .digest('hex')
+      if (!admin(t.grant, s.hash)) return denied(res)
+      s.proof = nonce()
+      const real = t.aktion === 'backup-upload-v1'
+      if (t.aktion && !real) return denied(res)
+      const title = real ? 'Echte Reparatur · Einmalige Freigabe' : 'Probeentscheidung · Keine Ausführung'
+      return res.send(
+        header +
+          '<strong>' +
+          title +
+          '</strong><h2>EW-' +
+          esc(t.fall) +
+          ' · ' +
+          esc(t.dienst) +
+          '</h2><p>' +
+          esc(t.befund) +
+          '</p><p>' +
+          esc(t.vorschlag) +
+          '</p><p>Fallfrist ' +
+          esc(new Date(t.frist).toLocaleString('de-DE', { timeZone: 'Europe/Berlin' })) +
+          ' Uhr (Berlin). Anmeldung für zwei Minuten gültig.</p><form method="post" action="' +
+          route +
+          '"><input type="hidden" name="proof" value="' +
+          s.proof +
+          '">' +
+          '<button name="wahl" value="ja">' +
+          (real ? 'Backup einmal hochladen' : 'Probeweise zustimmen') +
+          '</button><button name="wahl" value="nein">Ablehnen</button></form>',
+      )
+    }
+    const wahl = req.body?.wahl
+    if (!['ja', 'nein'].includes(wahl) || s.proof !== req.body.proof || !admin(t.grant, s.hash))
+      return denied(res)
+    sessions.delete(sid)
+    tickets.delete(s.key)
+    res.clearCookie(cookie, { secure: true, path: '/' })
     try {
-      const result = await opts.query('entscheidung', {
+      const result = await opts.query(t.aktion ? 'freigabe' : 'entscheidung', {
         fall: t.fall,
         anfrage: t.anfrage,
-        wahl: req.body.wahl,
+        aktion: t.aktion,
+        wahl,
       })
       if (!result.angenommen)
-        return res.status(409).send(header + 'Die Anfrage ist bereits erledigt oder abgelaufen.')
+        return res.status(409).send(header + 'Die Anfrage ist bereits erledigt oder ungültig.')
       res.send(
         header +
           'EW-' +
-          t.fall +
+          esc(t.fall) +
           ' · ' +
-          (req.body.wahl === 'ja' ? 'Probeweise zugestimmt.' : 'Abgelehnt.') +
+          (wahl === 'nein'
+            ? 'Abgelehnt.'
+            : t.aktion
+              ? 'Einmal freigegeben. Die Turmwache prüft die Lage erneut. Ergebnis in DOT abrufen.'
+              : 'Probeweise zugestimmt. Keine Ausführung.') +
           ' Im Betriebsjournal vermerkt.',
       )
     } catch {
@@ -122,10 +256,11 @@ export function observer(app, origin, opts, valid) {
       auth.clientId !== opts.client
     )
       return
-    const grant = { reader: auth.extra.reader, client: auth.clientId }
+    const grant = { reader: auth.extra.reader, client: auth.clientId, family: auth.extra.family }
     const query = async (op, args) => {
       const data = await opts.query(op, args)
       if (!valid(grant)) throw Error()
+      if (data.host) delete data.host.retryJob
       // Cached clients may only know server_status. Return the very same
       // expiring link as the dedicated tool without making a decision.
       if (op === 'updates')
@@ -141,7 +276,7 @@ export function observer(app, origin, opts, valid) {
       let key
       for (const [k, v] of tickets) {
         if (v.expires <= Date.now()) tickets.delete(k)
-        else if (v.anfrage === i.anfrage && v.fall === i.fall) key = k
+        else if (v.anfrage === i.anfrage && v.fall === i.fall && v.grant.family === grant.family) key = k
       }
       if (!key) {
         if (tickets.size >= 128) throw Error()
@@ -157,12 +292,20 @@ export function observer(app, origin, opts, valid) {
         fall,
         modus: i.modus,
         ausfuehrung: false,
+        aktion: i.aktion,
         vorschlag: i.vorschlag,
         frist: i.frist,
         bestaetigung: ticket(i),
       }
     }
-    return { query, preview }
+    return {
+      query: async (op, args) => {
+        const data = await query(op, args)
+        delete data.anfrage
+        return data
+      },
+      preview,
+    }
   }
 }
 export function registerObserver(mcp, ops, annotations) {
@@ -188,7 +331,7 @@ export function registerObserver(mcp, ops, annotations) {
   }
   add(
     'betrieb_updates',
-    'Neue Ereignisse und offene Fälle. Bei weiteren Seiten mit stand als seit fortsetzen. Nur Beobachtung.',
+    'Neue Ereignisse und offene Fälle. Bei weiteren Seiten mit stand als seit fortsetzen. Keine Entscheidung per MCP.',
     { seit: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER).optional() },
     (a) => ops.query('updates', a),
   )
@@ -203,7 +346,7 @@ export function registerObserver(mcp, ops, annotations) {
   )
   add(
     'betrieb_entscheiden',
-    'Nur einen privaten Bestätigungslink für den Betreiber abrufen. Niemals selbst bestätigen. Probeentscheidung ohne Ausführung.',
+    'Nur einen privaten Bestätigungslink für den Betreiber abrufen. Als klickbaren Link im privaten Chat anzeigen. Anmeldung und Entscheidung ausschließlich durch den Admin.',
     { fall: num },
     ops.preview,
   )

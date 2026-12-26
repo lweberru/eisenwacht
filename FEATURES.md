@@ -1,6 +1,12 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.55 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.56 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## Turmwache · Adminfreigabe · 1.3.56 und MCP 1.4.0
+
+- [x] [Adminanmeldung und Einzelfreigabe](turmwache/README.md) für genau einen zusätzlichen verschlüsselten Backup-Upload nach einem vorübergehenden HTTP-Fehler. Separate Bestätigung, Protokoll und Größenkontrolle. Kein Löschlauf und kein Zugriff des Modells auf Befehle.
+- [x] Chromium mit isoliertem Admin, abgelaufene Anmeldung, Widerruf, Neustart, Doppelabruf und simulierte Speicherantworten geprüft. Keine echten Störungen für den Test erzeugt.
+- [ ] Die Wirkung beim nächsten echten, freigegebenen Backup-Vorfall im Journal nachprüfen.
 
 ## Abenteuerchronik und 3D-Profile · 1.3.55
 

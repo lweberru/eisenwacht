@@ -244,12 +244,14 @@ export function oauth(path, resource, read) {
         return null
       }
     },
-    activeReader({ reader, client }) {
+    activeReader({ reader, client, family }) {
       return (
         allowed(reader) === 'mcp_reader' &&
         !!db
-          .prepare("SELECT 1 FROM tokens WHERE reader=? AND client=? AND kind='refresh' AND until>?")
-          .get(reader, client, now())
+          .prepare(
+            "SELECT 1 FROM tokens t JOIN clients c ON c.id=t.client WHERE t.reader=? AND t.client=? AND t.family=? AND t.kind='refresh' AND min(t.until,c.until)>?",
+          )
+          .get(reader, client, family, now())
       )
     },
     consent,

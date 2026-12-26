@@ -32,7 +32,9 @@ Auf dem bestehenden Zielsystem einmalig den Dienst installieren und dann die Spi
 
 ## Optionale Betriebsansicht ab 1.2.0
 
-Die [Turmwache](../turmwache/README.md) erweitert ausschließlich die privat konfigurierte Kombination aus Lesezugang und OAuth-Client. Der Client muss gegebenenfalls seine Werkzeugliste aktualisieren. Bei widerrufener Freigabe bleibt auch der Bestätigungslink gesperrt. Die Betriebsansicht bietet keine Reparaturfunktion.
+Die [Turmwache](../turmwache/README.md) erweitert ausschließlich die privat konfigurierte Kombination aus Lesezugang und OAuth-Client. Der Client muss gegebenenfalls seine Werkzeugliste aktualisieren. Bei widerrufener Freigabe bleibt auch der Bestätigungslink gesperrt. Ab 1.4.0 erfordern Falldetails auf der Bestätigungsseite und jede Entscheidung die erneute Anmeldung mit dem Admin-Konto des DOT-Ausstellers. Das Login läuft über den verschlüsselten Spielzugang. Im Export steht nur ein kurzlebiger Nachweis für diese Anmeldung. Das MCP-Werkzeug bleibt lesend.
+
+Bei `betrieb.freigabe_noetig` die Fallnummer mit `betrieb_entscheiden` abfragen und das Feld `bestaetigung` im privaten Chat als klickbaren Link zeigen. Den Link niemals selbst bestätigen. Die Seite kennzeichnet echte Einzelaufträge und Simulationen ausdrücklich. Chatnachrichten und frühere Probeentscheidungen erteilen keine Freigabe. Die reale Maßnahme `backup-upload-v1` ist optional. Der Aufruf eines Lesewerkzeugs führt selbst keine Aktion aus (`ausfuehrung: false`). Das Feld `reparatur` und der Fallverlauf liefern den tatsächlichen Stand.
 
 ## Betriebsereignisse ab MCP 1.3.0
 

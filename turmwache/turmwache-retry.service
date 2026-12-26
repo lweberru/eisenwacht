@@ -1,0 +1,33 @@
+[Unit]
+Description=Eichenwacht Backup nach einmaliger Adminfreigabe
+After=network-online.target
+ConditionPathIsMountPoint=/var/lib/eichenwacht
+ConditionPathExists=!/run/turmwache-pause
+
+[Service]
+Type=oneshot
+User=eichenwacht
+Group=eichenwacht
+EnvironmentFile=/etc/turmwache/host.env
+EnvironmentFile=/etc/eichenwacht/backup.env
+Environment=SAVE_FILE=/var/lib/eichenwacht/world.json BACKUP_REGION=eu01
+LoadCredential=ca:/etc/turmwache/ca.crt
+LoadCredential=key:/etc/turmwache/repair.key
+LoadCredential=cert:/etc/turmwache/repair.crt
+ExecStart=/opt/eichenwacht/node /opt/turmwache/retry.mjs
+TimeoutStartSec=20min
+Restart=no
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+ProtectKernelModules=yes
+RestrictSUIDSGID=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+MemoryMax=512M
+TasksMax=32

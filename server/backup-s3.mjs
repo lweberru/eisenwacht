@@ -117,7 +117,17 @@ export function selectExpiredBackups(items, { retainDays = 14, minKeep = 3, nowM
   return valid.slice(minKeep).filter((i) => i.modified > 0 && i.modified < cutoff)
 }
 
-export async function runBackup(env = process.env, fetchImpl = fetch) {
+export function runBackup(env = process.env, fetchImpl = fetch) {
+  return backup(env, fetchImpl, null)
+}
+
+// This entry point never reaches list or retention. Recheck the incident
+// after encryption, just before sending any bytes to object storage.
+export function retryUpload(check, env = process.env, fetchImpl = fetch) {
+  if (typeof check !== 'function') throw Error('Lokale Vorprüfung fehlt')
+  return backup(env, fetchImpl, check)
+}
+async function backup(env, fetchImpl, check) {
   const saveFile = env.SAVE_FILE || '/var/lib/eichenwacht/world.json'
   const endpoint = (env.BACKUP_ENDPOINT || '').replace(/\/$/, '')
   const bucket = env.BACKUP_BUCKET
@@ -150,8 +160,24 @@ export async function runBackup(env = process.env, fetchImpl = fetch) {
     contentType: 'application/octet-stream',
     now,
   })
-  const putRes = await fetchImpl(putUrl, { method: 'PUT', headers: putHeaders, body: encrypted })
-  if (!putRes.ok) throw new Error(`Backup-Upload fehlgeschlagen: HTTP ${putRes.status} ${await putRes.text()}`)
+  if (check) {
+    check()
+    putHeaders['If-None-Match'] = '*'
+  }
+  const putRes = await fetchImpl(putUrl, { method: 'PUT', headers: putHeaders, body: encrypted,
+    redirect: 'error', signal: check ? AbortSignal.timeout(60000) : undefined })
+  if (!putRes.ok) {
+    const error = Error('Backup-Upload fehlgeschlagen: HTTP ' + putRes.status)
+    error.temporaryUpload = [429, 500, 502, 503, 504].includes(putRes.status)
+    throw error
+  }
+  if (check) {
+    const headers = signS3Request({ method:'HEAD', url:putUrl, region, accessKey, secretKey })
+    const head = await fetchImpl(putUrl, { method:'HEAD', headers, redirect:'error', signal:AbortSignal.timeout(12000) })
+    if (!head.ok || Number(head.headers.get('content-length')) !== encrypted.length)
+      throw Error('Objektgröße nicht bestätigt')
+    return { key, bytes: encrypted.length, deleted: 0 }
+  }
 
   // Prune backups older than retainDays while keeping at least the 3 newest snapshots.
   const listUrl = `${endpoint}/${bucket}?list-type=2&prefix=world-`
@@ -183,7 +209,14 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     fs.writeFileSync(dest, plain, { mode: 0o600 })
     console.log(`Wiederhergestellt: ${dest} (${plain.length} Bytes)`)
   } else {
-    const result = await runBackup()
-    console.log(`Backup hochgeladen: ${result.key} (${result.bytes} Bytes, ${result.deleted} alte entfernt)`)
+    try {
+      const result = await runBackup()
+      console.log(`Backup hochgeladen: ${result.key} (${result.bytes} Bytes, ${result.deleted} alte entfernt)`)
+    } catch (error) {
+      // Only a definitive, transient PUT rejection qualifies for an approved retry.
+      if (!error.temporaryUpload) throw error
+      console.error(error.message)
+      process.exitCode = 75
+    }
   }
 }

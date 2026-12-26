@@ -70,7 +70,7 @@ export function tools(read, role, ops) {
             messung: info.host?.at ?? null,
             tagesbericht: info.tagesbericht,
             hinweis:
-              'Nur neue Vorfälle oder Änderungen melden. Offene Probeentscheidung dem Betreiber als privaten Link zeigen. Keine Reparatur möglich.',
+              'Nur neue Vorfälle oder Änderungen melden. Bei einer Anfrage bestaetigung als privaten klickbaren Link zeigen. Nur der angemeldete Admin entscheidet. Eine Chatantwort gilt nie als Freigabe.',
             offen: info.offen,
             ereignisse: info.ereignisse,
             ausfuehrung: false,
@@ -178,7 +178,10 @@ export function service({ origin, db, file, operator }) {
       res.once('finish', bridge.update)
       next()
     })
-  const forOperator = observer(app, origin, operator, auth.activeReader)
+  const forOperator = observer(app, origin, operator, auth.activeReader, ({ reader }, hash) => {
+    const proof = read().grants.find((g) => g.id === reader && g.role === 'mcp_reader')?.operator
+    return proof?.until > Date.now() && proof.hash === hash
+  })
   app.get('/.well-known/oauth-protected-resource', (req, res) =>
     res.json({
       resource: resource.href,

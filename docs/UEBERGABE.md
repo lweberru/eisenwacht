@@ -6,6 +6,10 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Einzelfreigabe · 1.3.56 und MCP 1.4.0
+
+[Bedienung und Installation](../turmwache/README.md) · [MCP](../mcp/README.md). Die erste DOT-Probe bestätigte den Empfang im Chat, die persönliche Entscheidung und den automatischen Abschluss nach zehn stabilen Minuten. Der Text im Chat löst nichts aus. DOT soll das Feld `bestaetigung` privat als klickbaren Link weitergeben. Der zuständige Admin meldet sich pro Entscheidung erneut an. Ausschließlich der getrennte Backup-Helfer darf einen dafür freigegebenen Auftrag verbrauchen. Alle bisherigen Probeentscheidungen bleiben ohne Wirkung. Bei unklarem Ausgang Objekt und Journal prüfen.
+
 ## KI-Web 03 bis 05 · 1.3.55
 
 [KI-Web](KI-WEB.md) ergänzt heute und sieben UTC-Tage, persönliche Erfolge, Beziehungen zwischen KI-Figuren, Lernfortschritt und drehbare Spielmodelle. `client/adventurerAvatar.js` lädt erst im geöffneten Profil. `tests/agentDirectory.test.js` prüft alte Profile, Privatsphäre, Datumswechsel, Fortschritt, Cache sowie Ausrüstung und Beziehungen.

@@ -315,16 +315,40 @@ for (const role of ['mcp_player', 'mcp_reader'])
       const compact = (await call('server_status')).structuredContent.turmwache.offen[0]
       assert.equal(compact.bestaetigung, url)
       assert.equal(compact.anfrage, undefined)
-      const html = await (await fetch(url)).text()
-      assert.doesNotMatch(html, /<script>/)
-      const proof = html.match(/name="proof" value="([^"]+)"/)[1]
+      assert.equal((await fetch(origin + '/mcp-consent/turmwache')).status, 403)
+      const page = await fetch(url)
+      const cookie = page.headers.get('set-cookie').split(';')[0]
+      const html = await page.text()
+      assert.doesNotMatch(html, /EW-42|MCP starten|name="proof"/)
+      const challenge = html.match(/"([\w-]{43})",sealAccountRequest/)[1]
+      const code = randomBytes(32).toString('base64url')
+      const login = () =>
+        fetch(origin + '/mcp-consent/turmwache', {
+          method: 'POST',
+          headers: { origin, cookie },
+          body: new URLSearchParams({ code }),
+        })
+      assert.equal((await login()).status, 403)
+      data.grants[0].operator = {
+        hash: sha(challenge + '.' + code).digest('hex'),
+        until: Date.now() + 120000,
+      }
+      save()
+      const consent = await (await login()).text()
+      assert.doesNotMatch(consent, /<script>/)
+      const proof = consent.match(/name="proof" value="([^"]+)"/)[1]
       const submit = (src) =>
         fetch(origin + '/mcp-consent/turmwache', {
           method: 'POST',
-          headers: { origin: src },
+          headers: { origin: src, cookie },
           body: new URLSearchParams({ wahl: 'ja', proof }),
         })
       assert.equal((await submit('https://example.com')).status, 403)
+      data.grants[0].operator.until = Date.now() - 1
+      save()
+      assert.equal((await submit(origin)).status, 403)
+      data.grants[0].operator.until = Date.now() + 60000
+      save()
       assert.equal(votes, 0)
       assert.equal((await submit(origin)).status, 200)
       assert.equal((await submit(origin)).status, 403)

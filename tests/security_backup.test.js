@@ -13,7 +13,7 @@ import {
   decryptBackup,
   encryptBackup,
   parseListXml,
-  runBackup,
+  runBackup, retryUpload,
   selectExpiredBackups,
   signS3Request,
 } from '../server/backup-s3.mjs'
@@ -263,8 +263,7 @@ test('Encrypted object storage backup: AES-256-GCM round-trip, SigV4 signing and
   const worldFile = join(dir, 'world.json')
   writeFileSync(worldFile, sample)
   const calls = []
-  const res = await runBackup(
-    {
+  const env = {
       SAVE_FILE: worldFile,
       BACKUP_ENDPOINT: 'https://storage.example.test',
       BACKUP_REGION: 'test-1',
@@ -272,7 +271,25 @@ test('Encrypted object storage backup: AES-256-GCM round-trip, SigV4 signing and
       BACKUP_ACCESS_KEY: 'AKTEST',
       BACKUP_SECRET_KEY: 'SKTEST',
       BACKUP_ENCRYPTION_KEY: key,
-    },
+    }
+  const sent = []
+  let length
+  const retry = await retryUpload(()=>sent.push('check'),env,async(url,init)=>{
+    sent.push(init.method)
+    if(init.method==='PUT'){
+      assert.equal(init.headers['If-None-Match'],'*')
+      assert.deepEqual(decryptBackup(init.body,key),sample)
+      length=init.body.length
+    }
+    return {ok:true,headers:new Headers({'content-length':String(length)})}
+  })
+  assert.equal(retry.deleted,0)
+  assert.deepEqual(sent,['check','PUT','HEAD'])
+  await assert.rejects(retryUpload(()=>{},env,async()=>({ok:true,headers:new Headers()})),/Objektgröße/)
+  await assert.rejects(retryUpload(()=>{throw Error('gestoppt')},env,assert.fail),/gestoppt/)
+  await assert.rejects(runBackup(env,async()=>({ok:false,status:503})),{temporaryUpload:true})
+  await assert.rejects(runBackup(env,async()=>({ok:false,status:403})),{temporaryUpload:false})
+  const res = await runBackup(env,
     async (url, init) => {
       calls.push({ method: init.method, url })
       if (init.method === 'PUT') return { ok: true, status: 200, text: async () => '' }

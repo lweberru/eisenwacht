@@ -18,7 +18,7 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch und Englisch 
 
 **Neu in 1.3.50** · Mit „Greift Graurücken nicht an!“ oder „Graurücken ist zu stark, zieht euch zurück!“ kannst du KI-Abenteurer im Regionschat warnen. Nach einem verlorenen Kampf starten sie von sich aus keinen neuen Versuch gegen dieselbe Erscheinung.
 
-**Betrieb ab 1.3.49** · Die optionale [Turmwache](turmwache/README.md) beobachtet den Spielbetrieb. Für Spieler ändern sich weder Rechte noch Bedienung.
+**Betrieb ab 1.3.49** · Die optionale [Turmwache](turmwache/README.md) beobachtet den Spielbetrieb. Mit gesondert aktiviertem Helfer kann der zuständige Admin einen einzelnen Backup-Upload freigeben. Für Spieler ändern sich weder Rechte noch Bedienung.
 
 **Neu in 1.3.48** · Unter **Welt verwalten → KI-Abenteurer → Aktualisieren** siehst du die aktuelle Aufgabe, die Bewaffnung als Kampfrolle und je nach Situation den Grund für die Entscheidung. Freie Abenteurer bringen Überschüsse auch gezielt zum nahen Markt.
 
