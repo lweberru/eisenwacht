@@ -93,7 +93,9 @@ export function nextProject(p, a) {
   const primary = weapons[preferred].group
   const item = weapons[preferred].item || (preferred === 'magic' ? 'wand' : 'sword')
   if (!worn(p, primary) && !matching(p, preferred)) return { item }
-  if (worn(p, 'ranged') && !(p.bag.arrow >= 3)) return { item: 'arrow' }
+  if (a.huntGoal && p.weapon === 'magic' && p.book.includes('heal') && !(p.bag.herb >= 3))
+    return { resource: 'herb' }
+  if (worn(p, 'ranged') && !(p.bag.arrow >= (a.huntGoal ? 10 : 3))) return { item: 'arrow' }
   if (worn(p, 'magic') && !(p.bag.resin >= 2)) return { resource: 'resin' }
   if (!p.bag.potion) return { item: 'potion' }
   if (!(p.bag.herb >= 2)) return { resource: 'herb' }

@@ -54,20 +54,25 @@ export class Teams {
         return { leader, member }
     }
   }
-  nearbyTeams(s) {
-    if (s.p.team || s.p.automated || !this.available(s)) return
-    const rows = [], seen = new Set()
-    const pending = this.applications.get(s.p.id)
+  *localTeams(s) {
+    if (s.p.team || !this.available(s)) return
+    const seen = new Set()
     for (const { p } of this.game.online.values()) {
       if (!p.team || seen.has(p.team)) continue
       seen.add(p.team)
       const found = this.contact(s, p.team)
-      if (!found) continue
-      const { member, leader } = found
+      if (found) yield { ...found, team: p.team, size: this.groups[p.team].length }
+    }
+  }
+  nearbyTeams(s) {
+    if (s.p.team || s.p.automated) return
+    const rows = []
+    const pending = this.applications.get(s.p.id)
+    for (const { team, member, leader, size } of this.localTeams(s)) {
       rows.push({
-        id: p.team, name: member.p.name, size: this.groups[p.team].length,
+        id: team, name: member.p.name, size,
         leader: member === leader, automated: member.p.automated || undefined,
-        pending: pending?.team === p.team && this.validRequest(pending) ? pending.id : undefined,
+        pending: pending?.team === team && this.validRequest(pending) ? pending.id : undefined,
       })
     }
     return rows.length ? rows : undefined
@@ -77,7 +82,7 @@ export class Teams {
       if (req.team === team) this.closeRequest(req, 'Die Beitrittsanfrage ist nicht mehr gültig.')
   }
   validRequest(req) {
-    return req.until > this.game.now && this.contact(req.sender, req.team)?.leader === req.leader
+    return req.until > this.game.now && (!req.current || req.current()) && this.contact(req.sender, req.team)?.leader === req.leader
   }
   closeRequest(req, message) {
     this.applications.delete(req.sender.p.id)
@@ -115,6 +120,8 @@ export class Teams {
   }
   join(s, team, contact) {
     const {p} = s
+    const mission = this.game.agents.active.get(p.id)?.mission
+    if (mission && this.game.online.get(mission.caller)?.p.team === team) mission.team = team
     p.team = team
     this.groups[team].push(p.id)
     this.applications.delete(p.id)
@@ -254,7 +261,7 @@ export class Teams {
     if (this.groups[p.team]?.[0] === p.id)
       for (const req of this.applications.values())
         if (req.leader === s && this.validRequest(req))
-          requests.push({ id:req.id, name:req.sender.p.name, automated:req.sender.p.automated || undefined })
+          requests.push({ id:req.id, name:req.sender.p.name, reason:req.reason, automated:req.sender.p.automated || undefined })
     const portal = this.portalFor(p)
     return {
       requests: requests.length ? requests : undefined,

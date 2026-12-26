@@ -6,6 +6,10 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## KI und Stadtwachen · 1.3.52
+
+[KI-Konzept](KI-SPIELER.md) · `server/agentTeams.js` fragt über die normalen Teamaktionen an. Alle Anfragen und Ruhezeiten sind flüchtig. `server/agentGoals.js`, `agentGear.js` und `agentRunes.js` ergänzen optionale Profilfelder für Weltboss- und Runenwortziele. Keine Migration. Gleiche Wachzuständigkeit bei Zielwahl, Bewegung und KI-Flucht in Kernort und angeschlossenen Vierteln. Karmaverlust beendet freies Geleit, dessen Restzeit im Ortsstatus und beim Antippen einer Wache steht.
+
 ## Teambeitritt in der Region · 1.3.51
 
 `server/region.js` definiert die gemeinsame Reichweite für Regionschat und Teamliste inklusive Raum- und Instanzgrenzen. `server/teams.js` hält Anfragen für höchstens 45 Sekunden im Arbeitsspeicher, prüft Teamleitung, Nähe und Kapazität erneut und nutzt für Einladungen und Anfragen denselben Beitritt. Nur die Leitung erhält `party.requests`. Die KI entscheidet über dieselben Aktionen nach der Beziehung. `client/cooperation.js` zeigt `nearbyTeams` im Teammenü an. Tests in `tests/touchplay.test.js` und `tests/agents.test.js`. Keine Spielstandmigration.

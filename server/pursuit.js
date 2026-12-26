@@ -1,5 +1,5 @@
 import { road } from '../client/land.js'
-import { dist, safe, clear, nearby, farm } from '../client/world.js'
+import { dist, safe, town, clear, nearby, farm } from '../client/world.js'
 import { species, sight } from '../client/depths.js'
 import { maxima } from '../client/progression.js'
 import { isSmallMob } from './techniques.js'
@@ -165,7 +165,7 @@ function walk(g, m, dest, q, step, retreat) {
     const next = { x: m.x + Math.sin(angle) * step, z: m.z + Math.cos(angle) * step }
     if (
       (m.type === 'guard'
-        ? dist(m.town, next) >= m.town.r
+        ? town(next)?.name !== m.town.name
         : (kind?.dmg || m.anger) && safe(next)) ||
       (avoidRoad && road(next.x, next.z) < 1.4) ||
       !clear(next, obstacles, 0.32, mode)

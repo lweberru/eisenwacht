@@ -96,7 +96,7 @@ export function avoidWatch(g, r) {
   if (r.watchDecision > now || p.mount || p.boat || p.pardonUntil > now || p.hidden > now ||
       invisible(p, now) || shownKarma(p, now) >= 0 || p.silencedUntil > now) return false
   const place = town(p)
-  if (!place || !g.watch.posts.some(m => m.town === place && m.hp > 0 && dist(p, m) <= 16)) return false
+  if (!place || !g.watch.posts.some(m => m.town.name === place.name && m.hp > 0 && dist(p, m) <= 16)) return false
   r.watchDecision = now + 60000
   const seen = p.watchUntil > now
   if (g.watchRoll() >= (seen ? 0.25 : 0.5)) return false

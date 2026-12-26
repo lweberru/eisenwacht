@@ -6,6 +6,8 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch und Englisch 
 
 ![Lichtfurt bei Tag](client/vergleich/tag-town0.jpg)
 
+**Neu in 1.3.52** · KI-Figuren bitten bei [Teams in ihrer Nähe](#teams-und-heilung) um Aufnahme. Bei einem Weltboss oder Ereignis siehst du den Anlass. Sie verfolgen eigene Ziele für Weltbosse und Runenwörter. [Freies Geleit](#karma-und-stadtwachen) zeigt seine Restzeit an und endet bei einem neuen Vergehen.
+
 **Neu in 1.3.51** · Unter **Team → Teams in der Nähe** kannst du bestehende Teams im Umkreis des Regionschats um Aufnahme bitten.
 
 **Neu in 1.3.50** · Mit „Greift Graurücken nicht an!“ oder „Graurücken ist zu stark, zieht euch zurück!“ kannst du KI-Abenteurer im Regionschat warnen. Nach einem verlorenen Kampf starten sie von sich aus keinen neuen Versuch gegen dieselbe Erscheinung.
@@ -762,17 +764,19 @@ Bei einem Monster zählt der letzte Treffer. Friedliche zähmbare Tiere zu töte
 
 **Schutz in Orten.** Für einen Angriff oder Diebstahl zwischen Spielern müssen beide außerhalb von Schutzzonen sein und PvP muss aktiviert sein. Das gilt auch bei negativem Karma und an unbesetzten Wachposten. An der Ortsgrenze kannst du weder hinein- noch hinausschießen.
 
-**Patrouillen.** In jedem der sieben Orte gehen zwei Wachen Streife, in Goldhain kommt die Schlosswache hinzu. Bei negativem Karma erkennt dich eine Wache innerhalb von zwölf Metern im selben Ort und warnt dich vor dem ersten Schlag. Sie sprintet kurz auf dich zu. Du kannst dich wehren, auf mehr als 30 Meter Abstand kommen oder den Ort verlassen. Für KI-Figuren gelten dieselben Regeln. Jede Wache hat 3.600 Leben und 48 Grundschaden. Nach einem Sieg bleibt der Posten drei Minuten frei, dann kehrt die Wache mit vollem Leben zurück. Die Frist überdauert einen Serverneustart.
+**Patrouillen.** In jedem der sieben Orte gehen zwei Wachen Streife, in Goldhain kommt die Schlosswache hinzu. Bei negativem Karma erkennt dich eine Wache innerhalb von zwölf Metern im selben Ort einschließlich der zugehörigen Viertel und warnt dich vor dem ersten Schlag. Sie sprintet kurz auf dich zu. Du kannst dich wehren, auf mehr als 30 Meter Abstand kommen oder den Ort verlassen. Für KI-Figuren gelten dieselben Regeln. Jede Wache hat 3.600 Leben und 48 Grundschaden. Nach einem Sieg bleibt der Posten drei Minuten frei, dann kehrt die Wache mit vollem Leben zurück. Die Frist überdauert einen Serverneustart.
 
 ![Stadtwache von Lichtfurt mit vollen Lebenspunkten nach ihrer Rückkehr](docs/Stadtwache.jpg)
 
-**Festnahme.** Besiegt dich eine Wache, kommst du mit deiner Ausrüstung und allen Fertigkeiten in den Kerker. Warte drei Minuten, auch offline, oder tippe auf **Freikaufen** für 60 Gold. Danach lassen dich die Wachen zwei Minuten in Ruhe. Dieses freie Geleit ändert deinen Ruf nicht und schützt ausschließlich vor Stadtwachen.
+**Festnahme.** Besiegt dich eine Wache, kommst du mit deiner Ausrüstung und allen Fertigkeiten in den Kerker. Warte drei Minuten, auch offline, oder tippe auf **Freikaufen** für 60 Gold. Danach lassen dich die Wachen zwei Minuten in Ruhe. Dieses freie Geleit ändert deinen Ruf nicht und schützt ausschließlich vor Stadtwachen. In der Stadt siehst du die verbleibenden Sekunden unter dem Ortsnamen und beim Antippen einer Wache. Verlierst du erneut Karma, endet der Schutz sofort. Die Wache kann dich dann auch direkt neben dem Kerker wieder erkennen.
 
 ![Kerker von Lichtfurt mit Restzeit und Freikauf](docs/Kerker.jpg)
 
 ## Teams und Heilung
 
 **Einem Team beitreten** · Bist du ohne Team, öffne **Team** (Taste **9**). Unter **Teams in der Nähe** findest du Gruppen mit freiem Platz und erreichbarer Leitung, sobald mindestens ein sichtbares Mitglied in deiner Region höchstens 40 m entfernt ist. Zu jedem Team siehst du die Gruppengröße und eine Person vor Ort. Wähle **Beitritt anfragen** und bleibe in der Nähe. Eine Anfrage bleibt bis zu 45 Sekunden offen. Mit **Zurückziehen** kannst du sie abbrechen.
+
+**Anfragen von KI-Figuren** · Bei der Gruppensuche für einen Weltboss oder ein Weltereignis steht das Ziel unter dem Namen. Du kannst die Anfrage wie jede andere annehmen oder ablehnen. In einer gemischten Gruppe entscheidest du mit den anderen Spielern, wann ihr angreift. Einen gemeinsamen Aufbruch kannst du im Teamchat mit „Kommt zum Weltboss!“ anstoßen. Für dieselbe menschliche Leitung gilt in der laufenden Sitzung eine Pause von 90 Sekunden zwischen KI-Anfragen. Dieselbe KI fragt dort frühestens nach 15 Minuten wieder.
 
 **Über Anfragen entscheiden** · Die Teamtaste zeigt der Leitung die Zahl offener Anfragen an. Unter **Team → Beitrittsanfragen** wählst du **Annehmen** oder **Ablehnen**. Bei KI-Leitung entscheidet die bisherige Beziehung. Bei Misstrauen oder Feindschaft lehnt die KI ab, sonst nimmt sie dich bei freiem Platz auf.
 

@@ -1,6 +1,14 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.51 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.52 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## KI-Teamsuche, persönliche Ziele und Stadtwachen · 1.3.52
+
+- [x] [KI-Figuren](docs/KI-SPIELER.md) fragen bei bestehenden Teams im Regionsradius an. Anlass, Prüfung bei Annahme und Pausen schützen vor überholten oder wiederholten Anfragen.
+- [x] Weltbossziel mit Vorratsplanung und Sieg durch eigenen Beitrag. Runenwortziel mit passenden Gegnern, Werkstatt, echten Kosten und geschützten Sockeln.
+- [x] [Freies Geleit](README.md#karma-und-stadtwachen) mit Countdown und Erklärung an der Wache. Erneuter Karmaverlust beendet es. Wachen verfolgen über Viertelgrenzen des eigenen Orts hinweg.
+- [x] 1.399 Tests bestanden. Zusätzlich alle 15 Posten mit und ohne Geleit, Touchprobe in Chromium mit KI-Anfrage auf Deutsch und Englisch und zehn simulierte Minuten mit zwölf KI-Figuren geprüft.
+- [ ] Im Live-Spiel gemischte Gruppe bei Graurücken, echtes iPad und langfristige Entwicklung des Markts beobachten.
 
 ## Beitrittsanfragen in der Region · 1.3.51
 

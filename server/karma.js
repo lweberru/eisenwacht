@@ -31,6 +31,10 @@ export function changeKarma(game, p, delta, reason) {
   if (!delta) return
   const old = p.karma ?? startingKarma
   p.karma = old + delta
+  if (delta < 0 && p.pardonUntil > game.now) {
+    delete p.pardonUntil
+    game.note(p, 'Neues Vergehen · Dein freies Geleit ist beendet.', 'bad')
+  }
   game.rankedAt = 0
   game.note(
     p,

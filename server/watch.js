@@ -74,7 +74,7 @@ export class Watch {
       !invisible(p, now) &&
       (!(p.hidden > now) || p.mount || dist(p, m) <= 2) &&
       !(p.pardonUntil > now) &&
-      town(p) === m.town
+      town(p)?.name === m.town.name
     )
   }
   target(p, m) {

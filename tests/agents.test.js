@@ -1672,3 +1672,115 @@ test('Beitritt bei KI-Leitung entscheidet sich nach Beziehung und aktueller Reic
     assert.equal(user.p.team === p.team, name === 'Freund')
   }
 })
+
+test('KI bewirbt sich für den Weltboss bei der bestehenden Dreiergruppe und wartet auf Aufnahme', () => {
+  const {g,party,boss,step}=raiders()
+  const mage=party[1], r=g.agents.active.get(mage.id)
+  g.handle(r.s,{op:'team',action:'leave'})
+  step()
+  const req=g.teams.snapshot(g.online.get(party[0].id)).requests[0]
+  assert.equal(req.reason,'Weltboss · Grimmfaust')
+  assert.equal(req.automated,true)
+  assert.ok(!mage.team)
+  assert.match(r.task,/Wartet auf Teambeitritt/)
+  assert.match(g.agents.report().find(a=>a.id===mage.id).behavior,/Weltbossziel · Grimmfaust/)
+  assert.equal(boss.hp,boss.max)
+  g.now+=1300
+  g.teams.expire()
+  assert.equal(mage.team,party[0].team)
+  assert.ok(!bossConcern(g,mage))
+  step()
+  assert.equal(r.occasion,boss.id)
+  rememberWin(g,mage,boss,0.1,4)
+  assert.equal(r.profile.huntGoal,boss.type)
+  rememberWin(g,mage,boss,1,4)
+  assert.equal(r.profile.lastHunt,boss.type)
+  assert.ok(!r.profile.huntGoal)
+})
+
+function nearbyLeader(t) {
+  const {g,p,join}=t
+  const lead=join('Leitung')
+  Object.assign(p,{x:79,z:-17,weapon:'blade',hp:200,sp:150})
+  p.skills.blade=75
+  Object.assign(lead.p,{x:114,z:-17})
+  g.handle(lead,{op:'team',action:'create'})
+  return lead
+}
+test('KI fragt im Regionsradius an, respektiert Ablehnung und läuft nach Zusage nicht allein zum Boss',()=>{
+  const t=setup(), {g,p,r,step}=t
+  const lead=nearbyLeader(t)
+  const boss=addBoss(g,160,-17)
+  const answer=action=>g.handle(lead,{op:'team',action,id:g.teams.snapshot(lead).requests[0].id})
+  step()
+  answer('rejectJoin')
+  step(95000)
+  assert.ok(!g.teams.snapshot(lead).requests && !p.team)
+  assert.doesNotMatch(r.task,/Wartet auf Teambeitritt/)
+  step(820000)
+  answer('approveJoin')
+  step()
+  assert.equal(p.team,lead.p.team)
+  assert.match(bossConcern(g,p),/Spieler entscheiden/)
+  assert.notEqual(r.occasion,boss.id)
+  assert.equal(boss.hp,boss.max)
+})
+test('Bosswarnung, Auftrittsende und Niederlage verhindern eine verspätete Aufnahme',()=>{
+  for (const reason of ['warn','end','loss','timeout']) {
+    const t=setup(), {g,p,r,step}=t
+    const lead=nearbyLeader(t)
+    const boss=addBoss(g,160,-17)
+    step()
+    const {id}=g.teams.snapshot(lead).requests[0]
+    if (reason==='warn') g.handle(lead,{op:'chat',channel:'region',text:'Grimmfaust ist zu stark!'})
+    if (reason==='end') boss.hp=0
+    if (reason==='loss') r.profile.bossLosses={[boss.type]:boss.id}
+    if (reason==='timeout') g.now+=45000
+    g.handle(lead,{op:'team',action:'approveJoin',id})
+    g.teams.expire()
+    assert.ok(!p.team && !g.teams.applications.size,reason)
+  }
+})
+test('KI bevorzugt auch beim Weltereignis ein Team, vermeidet Anfragestürme und respektiert die 40 m',()=>{
+  const t=setup(),{g,p,step}=t
+  const lead=nearbyLeader(t)
+  lead.p.x=p.x+41
+  g.events.start('orcs')
+  step()
+  assert.ok(!g.teams.snapshot(lead).requests)
+  lead.p.x=p.x+40
+  g.agents.manage({...profile,name:'Jorin'})
+  const {id}=g.agents.report().at(-1)
+  g.agents.manage({action:'agentOn',id})
+  Object.assign(g.online.get(id).p,{x:p.x,z:p.z})
+  step(10000)
+  const list=g.teams.snapshot(lead).requests
+  assert.equal(list.length,1)
+  assert.equal(list[0].reason,'Orkbande')
+})
+test('KI bewirbt sich auch ohne Ereignis und wartet nur 45 Sekunden auf die Leitung',()=>{
+  const t=setup(), {g,p,r,step}=t
+  const lead=nearbyLeader(t)
+  r.inviteAt=g.now
+  step()
+  assert.equal(g.teams.snapshot(lead).requests[0].reason,undefined)
+  assert.ok(!p.team)
+  g.now+=45000
+  g.teams.expire()
+  step()
+  assert.ok(!g.teams.snapshot(lead).requests && !p.team)
+  assert.doesNotMatch(r.task,/Wartet auf Teambeitritt/)
+})
+test('Persönlicher Regionsruf bleibt bei Aufnahme ins Team des Rufers gültig',()=>{
+  const t=setup(), {g,p,r,step}=t
+  const lead=nearbyLeader(t)
+  const boss=addBoss(g,160,-17)
+  g.handle(lead,{op:'chat',channel:'region',text:'Merle komm zum Weltboss!'})
+  step()
+  const request = g.teams.snapshot(lead).requests[0]
+  g.handle(lead,{op:'team',action:'approveJoin',id:request.id})
+  step()
+  assert.equal(p.team,lead.p.team)
+  assert.equal(r.mission.target,boss.id)
+  assert.equal(r.mission.team,lead.p.team)
+})

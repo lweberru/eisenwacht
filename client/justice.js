@@ -1,11 +1,23 @@
 export function karmaText(value) {
   return value > 0 ? '+' + value : String(value)
 }
-export function lawStatus(p, now) {
+export function safePassage(p, now) {
+  return p.pardonUntil > now ? 'Freies Geleit · ' + Math.ceil((p.pardonUntil - now) / 1000) + ' s' : ''
+}
+
+export function guardNotice(p, now) {
+  const passage = safePassage(p, now)
+  if (passage) return 'Stadtwache · ' + passage + ' · Neues Vergehen beendet den Schutz.'
+  if (p.karma < 0 && (p.invisibleUntil > now || p.cloakUntil > now)) return 'Stadtwache · Unsichtbar'
+  if (p.karma < 0 && p.disguiseUntil > now) return 'Stadtwache · Verkleidet'
+  return 'Stadtwache · Hält Ausschau nach Geächteten.'
+}
+
+export function lawStatus(p, now, showPassage = true) {
   const timers = [
     [p.invisibleUntil, 'Unsichtbar'],
     [p.disguiseUntil, 'Verkleidet'],
-    [p.pardonUntil, 'Freies Geleit'],
+    [showPassage && p.pardonUntil, 'Freies Geleit'],
   ]
   return timers
     .filter(([until]) => until > now)

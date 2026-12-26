@@ -25,6 +25,12 @@ export function sameDefeat(g, p, boss) {
     h.type === boss.type && h.until > g.now) || false
 }
 
+export function huntReady(q) {
+  return rank(q,q.weapon) >= 60 && q.hp >= maxima(q).hp * 0.8 &&
+    (q.weapon === 'magic' ? q.mp >= 32 : q.sp >= 20) &&
+    (weapons[q.weapon].group !== 'ranged' || q.bag.arrow >= 10)
+}
+
 // Only the AI's own initiative is subject to this estimate. A person can
 // choose to pull or explicitly call for help under the normal game rules.
 export function bossConcern(g, p, party) {
@@ -47,9 +53,7 @@ export function bossConcern(g, p, party) {
   // Damage taken and spells spent during a fight are not a new pull.
   if (m.hurtAt && m.hurtAt + 18000 > g.now && together.some(q => q.id === m.target) &&
       together.some(q => g.teams.contributions.fights.get(m)?.has(q.id))) return
-  const ready = together.filter(q => rank(q,q.weapon) >= 60 && q.hp >= maxima(q).hp * 0.8 &&
-    (q.weapon === 'magic' ? q.mp >= 32 : q.sp >= 20) &&
-    (weapons[q.weapon].group !== 'ranged' || q.bag.arrow >= 10))
+  const ready = together.filter(huntReady)
   if (ready.length < 4 || !ready.includes(p)) return 'Zu wenig Kampferfahrung oder Vorräte'
   if (!ready.some(q => weapons[q.weapon].group === 'melee')) return 'Keine Front für den Weltboss'
   if (!ready.some(q => q.weapon === 'magic' && q.book.includes('heal') &&

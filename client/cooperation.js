@@ -40,12 +40,13 @@ export function partyKey(state) {
   ]
 }
 function joinPanel(state, lead) {
-  const name = q => q.name.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;') +
-    (q.automated ? ' (KI)' : '')
+  const escape = text => text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+  const name = q => escape(q.name) + (q.automated ? ' (KI)' : '')
   const requests = state.party?.requests
   if (lead && requests?.length)
     return '<section class="team-requests"><h3>Beitrittsanfragen</h3>' +
-      requests.map(q => '<div class="row"><div><strong>' + name(q) + '</strong></div>' +
+      requests.map(q => '<div class="row"><div><strong>' + name(q) + '</strong>' +
+        (q.reason ? '<small>' + escape(q.reason) + '</small>' : '') + '</div>' +
         teamButton('Annehmen', 'approveJoin', q.id) +
         teamButton('Ablehnen', 'rejectJoin', q.id) + '</div>').join('') + '</section>'
   const teams = state.nearbyTeams

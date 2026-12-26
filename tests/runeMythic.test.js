@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game } from '../server/game.js'
 import { fragmentDrop } from '../server/fragments.js'
-import { visitSmith, runeOrder } from '../server/agentRunes.js'
+import { visitSmith, runeOrder, runeQuarry } from '../server/agentRunes.js'
 import { syncMyth, mythTick, mythDefense, mythStrike } from '../server/mythicCombat.js'
 import { activeMyth, prepare, gear } from '../client/gear.js'
 import { markTrader } from '../client/bossShop.js'
@@ -329,4 +329,47 @@ test('Mythic meshes, manual preview and automatic, low, hidden and high settings
     cycleRunes()
   }
   assert.ok(wordMatches(['glyph_iron_5', 'glyph_power_4', 'glyph_freedom_4']).some((w) => w.tier === 4))
+})
+
+import { runeWords } from '../client/runeWords.js'
+function runeHunter() {
+  const { g, p, s } = setup()
+  p.automated = true
+  p.weapon = 'blade'
+  p.bag = { gold: 500, glyph_frost_2: 1, glyph_ember_3: 1, glyph_precision_2: 1, glyph_wind_1: 3 }
+  for (const k of ['blade', 'armoring', 'resist', 'tactics']) p.skills[k] = 100
+  for (const id of ['sword4','bracers4','boots4']) {
+    p.bag[id] = 1
+    assert.ok(prepare(p, gear[id]))
+  }
+  p.runeDust = 100
+  return { g, p, r: { s, profile: {} } }
+}
+test('KI plant Winterjäger, kombiniert drei Runen und bezahlt alle vier Werkstattschritte', () => {
+  const { g, p, r } = runeHunter()
+  for (let i = 0; i < 4; i++) {
+    g.now += 2000
+    assert.ok(visitSmith(g, r, () => true))
+    if (i < 3) assert.equal(r.profile.wordGoal, 'winter')
+  }
+  assert.equal(runeWords(p).active?.id, 'winter')
+  assert.equal(r.profile.lastWord, 'winter')
+  assert.ok(!r.profile.wordGoal)
+  assert.equal(p.bag.glyph_ember_3, 1)
+  assert.ok(!p.bag.glyph_wind_1)
+  assert.equal(p.bag.gold, 200)
+  assert.equal(p.runeDust, 40)
+})
+test('KI reserviert den letzten Platz, wahrt die Sperre und gibt keine Essensreserve aus', () => {
+  const { g, p, r } = runeHunter()
+  p.lockedRunes = ['glyph_wind_1']
+  p.bag.glyph_shadow_2 = 1
+  const order = runeOrder(p, smiths[0], r.profile)
+  assert.equal(order.stone, 'glyph_frost_2')
+  assert.equal(r.profile.wordGoal, 'winter')
+  assert.equal(r.profile.missingRune, 'wind')
+  assert.ok(runeQuarry(g,p,r.profile,{x:p.x,z:p.z+1,type:'harpy'}))
+  assert.ok(!runeQuarry(g,p,r.profile,{x:p.x,z:p.z+100,type:'harpy'}))
+  p.bag.gold = 124
+  assert.ok(!runeOrder(p, smiths[0], r.profile))
 })

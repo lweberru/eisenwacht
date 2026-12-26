@@ -53,7 +53,7 @@ import { portrait, preview, wardrobe, tailorAt, readLook } from './wardrobe.js'
 import { residence, boatsSection } from './residence.js'
 import { tailors, castle } from './world.js'
 import { blueprints, layout, floorPlan } from './estate.js'
-import { karmaText, lawStatus, reputation } from './justice.js'
+import { karmaText, lawStatus, safePassage, reputation } from './justice.js'
 import { actionIcons, actionMenu } from './actions.js'
 import { skillMenu } from './skillMenu.js'
 import { questPins, markOrders, legend } from './markers.js'
@@ -2678,17 +2678,18 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       $('.location strong'),
       loc + (meters ? ' · ' + meters + ' m' : '') + (p.climbing ? ' · Klettern' : ''),
     )
+    const inTown = !p.room && !p.trip && town(p)
+    const passage = inTown && safePassage(p, state.now)
     const wanted =
-      town(p) &&
-      !p.room &&
+      inTown &&
       p.karma < 0 &&
-      !(p.pardonUntil > state.now || p.disguiseUntil > state.now || p.invisibleUntil > state.now)
-    const areaKey = loc + threat + state.rules.pvp + safe(p) + !!wanted
+      !(passage || p.disguiseUntil > state.now || p.invisibleUntil > state.now || p.cloakUntil > state.now)
+    const areaKey = loc + threat + state.rules.pvp + safe(p) + !!wanted + passage
     if (areaKey !== zoneName) {
       zoneName = areaKey
       $('#safe').className = safe(p) && !wanted ? '' : 'danger'
       $('#safe').innerHTML = safe(p)
-        ? icon('safe') + (wanted ? 'PvP-Schutz · Wachen meiden' : 'Schutzzone')
+        ? icon('safe') + (passage || (wanted ? 'PvP-Schutz · Wachen meiden' : 'Schutzzone'))
         : icon('bad') +
           (depthAt(p) ? depthAt(p).threat + ' · ' : threat + ' · ') +
           (state.rules.pvp ? 'PvP' : 'PvE')
@@ -2700,7 +2701,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         : !markets.some((o) => dist(o, p) < 5.5))
     )
       open('')
-    const status = lawStatus(p, state.now)
+    const status = lawStatus(p, state.now, !passage)
     setText(
       $('#climate'),
       (p.room

@@ -113,9 +113,22 @@ Beschluss vom 26. Dezember 2026. Abenteurer dürfen Freunde, Rivalen und verläs
 
 - **Regionsprobe** Zwei Figuren neun Meter vor Graurücken. „Greift Graurücken nicht an!“ löste eine Bestätigung aus. Nach zehn Sekunden betrug ihr Abstand 39 und 43 m. Nach 30 Sekunden war die Gruppe mit der Erzsuche beschäftigt. Dazu prüfen die automatisierten Tests 40 m Hörweite, gezielte Namensansprache, Chatpause, Teamzuständigkeit und englische Warnungen.
 
+### K12 · Teamsuche und Weltbossziel · 1.3.52
+
+- **Probe** In der Nähe einer freien, kampfbereiten KI-Figur ein Team bilden. Unter **Team → Beitrittsanfragen** erscheint bei einer Bossjagd der öffentliche Bossname. Die Aufnahme startet in einer gemischten Gruppe keinen eigenständigen Angriff. Eine persönliche Bitte im Regionschat bleibt nach der Aufnahme durch das Team des Rufers gültig.
+- **Suche** `server/agentTeams.js` nutzt dieselben örtlichen Kontakte und dieselbe Beitrittsaktion wie die Spieloberfläche. Wertung nach Beziehung zur sichtbaren Kontaktperson und Gruppengröße. Misstrauen schließt die Kontaktperson aus. Eine Figur wartet höchstens 45 Sekunden. Warnung, Niederlage, Kampf, veränderte Absprachen oder ein abgelaufener Anlass können eine Anfrage entkräften. Die Leitung entscheidet. Für menschliche Leitungen höchstens eine KI-Anfrage je 90 Sekunden und je Absender frühestens nach 15 Minuten in derselben Sitzung.
+- **Weltboss** Persönliche Vorbereitung ab Rang 60 an der aktiven Waffe. Pfeile und Heilkräuter nach Bedarf nachfüllen. Die Teamsuche kann vor der vollständigen Aufstellung beginnen. Für den selbständigen Kampfbeginn gilt weiterhin die Gruppenprüfung aus 1.3.50. Der letzte Boss mit angerechnetem Sieg und das nächste Ziel werden als Bossart gespeichert. Das normale Fertigkeitsziel bleibt erhalten.
+
+### K13 · Persönliche Runenwörter · 1.3.52
+
+- **Werkstatt** `server/agentRunes.js` prüft bei der Werkstattsuche die zwölf Rezepte anhand der getragenen Ausrüstung. Mindestens zwei der drei passenden Runen müssen bereits getragen, einsetzbar oder aus drei gleichen ungewöhnlichen Steinen herstellbar sein. Vollständige Kombinationen haben Vorrang. Die KI hält passende freie Plätze zurück, respektiert Sperren und behält mindestens 50 Gold. Keine automatische Entnahme. Bei der freien Jagd erhalten sichtbare, ohnehin geeignete Monster mit höherer Chance auf die fehlende Runenart bis zu zwölf Meter Vorrang. Auftragsziele bleiben unverändert.
+- **Probe** Winterjäger aus Frost, Präzision und drei ungewöhnlichen Windrunen. Nach einer Fusion und drei Einsätzen ist das Wort aktiv. Verbrauch im Test 300 Gold und 60 Staub. In der Verwaltung stehen das Vorhaben, gegebenenfalls die fehlende Rune und nach Abschluss das erreichte Wort.
+- **Lastprobe** Zehn simulierte Minuten mit zwölf Figuren, 841 Monstern zu Beginn und 41 simulierten Planerausfällen ohne Clients. Median 0,91 ms, P95 2,51 ms, Maximum 23,50 ms. Kein Takt über 50 ms bei 12.000 Messungen. Profilumfang von 10.958 auf 21.532 Byte. Keine Marktangebote am Ende dieser Stichprobe.
+
 ## Offene Praxisprüfungen und mögliche Erweiterungen
 
 - [ ] Auf dem iPad im Team Warteauftrag und Abbruch, Wirtshausbesuch, Heilung und anschließenden Brief prüfen. In der Verwaltung zwei verschiedene Persönlichkeiten vergleichen.
 - [ ] Torbrecher mit gemischter Vierergruppe spielen. Bei einem PvP-Überfall Schonzeit nach Wiederbelebung und Sichtschutz prüfen. Bei Dungeon-Rückwegen auf Nachzügler achten.
 - [ ] Marktbestand, Gold und Serverlast über mehrere Tage mit echten Spielern beobachten. Bei dauerhaft zu wenigen Angeboten zuerst Wege, Vorräte und reale Nachfrage prüfen.
-- [ ] Als mögliche Erweiterung weitere persönliche Vorhaben für Runenwörter und Weltbosse ausarbeiten. Hausbau und Gildengründung bleiben für KI gesperrt.
+
+Hausbau und Gildengründung bleiben für KI gesperrt.

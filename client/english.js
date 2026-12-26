@@ -1,5 +1,8 @@
 // English display strings, keyed by their German source. Never use these labels as game IDs.
 export const english = {
+  "Neues Vergehen beendet den Schutz": "A new offence ends your protection",
+  "Neues Vergehen": "New offence",
+  "Dein freies Geleit ist beendet": "Your safe passage has ended",
   "Beitrittsanfragen": "Join requests",
   "Teams in der Nähe": "Nearby teams",
   "Beitritt anfragen": "Request to join",

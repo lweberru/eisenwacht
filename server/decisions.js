@@ -1,3 +1,4 @@
+import { seekTeam } from './agentTeams.js'
 import { bossConcern, sameDefeat } from './agentHunts.js'
 import { ingredient, sellSurplus } from './agentMarket.js'
 import { joinExpedition, expedition } from './agentDepths.js'
@@ -6,7 +7,7 @@ import { fieldSupport, fallBack, partyThreat } from './agentTactics.js'
 import { regroup, tavernBreak, followToInn } from './agentDaily.js'
 import { quarry, outlaw, protectFriend } from './agentOutlaws.js'
 import { motivation } from './personality.js'
-import { visitSmith } from './agentRunes.js'
+import { runeQuarry, visitSmith } from './agentRunes.js'
 import { evade, skirt } from './agentEvasion.js'
 import { catalog, maxima, rank, weapons } from '../client/progression.js'
 import {
@@ -47,14 +48,17 @@ const workshops = {
   inscription: 'wand',
   cooking: 'bread',
 }
-const distance = (p, items, ok = () => true) => {
+const distance = (p, items, ok = () => true, prefer) => {
   let closest,
     range = Infinity
-  for (const x of items)
-    if (ok(x) && dist(p, x) < range) {
+  for (const x of items) {
+    if (!ok(x)) continue
+    const score = dist(p, x) - (prefer?.(x) ? 12 : 0)
+    if (score < range) {
       closest = x
-      range = dist(p, x)
+      range = score
     }
+  }
   return closest
 }
 function interest(a, p) {
@@ -172,6 +176,7 @@ export function decide(controller, r, a) {
     call = underground ? null : order ? order.call : occasion(g,skipBoss ? 'event' : undefined)
   // After a wipe neither a portal nor following the same leader should
   // silently restart the encounter. A fresh request can override this.
+  if (call?.boss) a.huntGoal = call.goal.type
   const avoidBoss = refused || (skipBoss && party.every(q => q.automated))
   r.avoidBoss = avoidBoss ? boss : null
   const close = (q, radius) => nearbyPlayer(g, p, q, radius)
@@ -334,6 +339,7 @@ export function decide(controller, r, a) {
     r.task = 'Wartet auf das Team · ' + Math.ceil((r.mission.until-now)/1000) + ' s'
     return halt(g,r)
   }
+  if (seekTeam(g, r, call, order)) return
   if (!order) recruit(controller, r, call, party)
   // A teammate's map position stays known behind a hill during a detour.
   const following = nearbyPlayer(g, p, leader, order ? Infinity : 1000, false)
@@ -603,6 +609,7 @@ export function decide(controller, r, a) {
       (m) =>
         eligible(m) &&
         (h ? m.type === h.type && dist(m, h) <= h.r : dist(p, m) < 125 && m.max < full.hp * r.style.hunt),
+      !h && g.runecraft && a.missingRune ? m => runeQuarry(g, p, a, m) : undefined,
     )
     if (!monster) return finish()
     const mode = weapons[intent]

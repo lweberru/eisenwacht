@@ -1,3 +1,5 @@
+import { bosses } from '../client/finds.js'
+import { words, runeKinds } from '../client/runeLore.js'
 import { catalog, rank, skillValue } from '../client/progression.js'
 
 const paths = {
@@ -30,9 +32,14 @@ const title = k => ({quest:'Aufträge',ride:'Reittier',tame:'Begleiter'})[k] || 
 export function goalSummary(a,p) {
   if (!a.goal) return
   const {skill,target,stalls} = a.goal
+  const hunt = bosses[a.huntGoal] ? ' · Weltbossziel · ' + bosses[a.huntGoal] :
+    bosses[a.lastHunt] ? ' · Weltboss besiegt · ' + bosses[a.lastHunt] : ''
+  const word = words.find(w => w.id === (a.wordGoal || a.lastWord))
+  const runes = word ? (a.wordGoal ? ' · Runenziel · ' : ' · Runenwort erreicht · ') + word.name +
+    (runeKinds[a.missingRune] ? ' · Fehlt · ' + runeKinds[a.missingRune].name : '') : ''
   return title(skill) + ' · ' + progress(p,a.goal) + ' / ' + target +
     (stalls>=4?' · Prüft Alternativen':'') +
-    (a.completed ? ' · Erreicht · ' + title(a.completed.skill) + ' ' + a.completed.target : '')
+    (a.completed ? ' · Erreicht · ' + title(a.completed.skill) + ' ' + a.completed.target : '') + hunt + runes
 }
 
 // A failed attempt is not progress. Time spent asleep or following a team
@@ -59,7 +66,11 @@ export function rememberWin(g,p,m,weight,partySize) {
   if (!p.automated || g.arena || weight < 0.2 || !m.type) return
   const a = g.agents.active.get(p.id)?.profile
   if (!a) return
-  if (m.elite === 'boss' && a.bossLosses) delete a.bossLosses[m.type]
+  if (m.elite === 'boss' && bosses[m.type]) {
+    if (a.bossLosses) delete a.bossLosses[m.type]
+    if (a.huntGoal === m.type) delete a.huntGoal
+    a.lastHunt = m.type
+  }
   const win = {type:m.type, team:partySize>1, at:g.now}
   a.wins = [win,...(a.wins || []).filter(w=>w.type!==m.type)].slice(0,6)
 }

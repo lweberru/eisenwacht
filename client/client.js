@@ -17,7 +17,7 @@ import { layout } from './estate.js'
 import { stickPosition } from './stickPosition.js'
 import { roomEditor } from './arrange.js'
 import { chapters } from './crown.js'
-import { prison } from './justice.js'
+import { guardNotice, prison } from './justice.js'
 import { pageKeys } from './actions.js'
 import { friendly, teammate, cooperation, actionsForPlayer } from './cooperation.js'
 import { restProblem, atFire } from './survival.js'
@@ -1035,7 +1035,7 @@ function choose(e) {
     )
   }
   if (o?.type === 'guard') {
-    if (!o.hostile) return notice('Stadtwache · Hält Ausschau nach Geächteten.')
+    if (!o.hostile) return notice(guardNotice(state.me, state.now))
     focus = o.id
     if (dist(o, player) <= weapons[state.me.weapon].range) return act(1, o.id)
     return notice('Stadtwache anvisiert · Geh näher heran.')

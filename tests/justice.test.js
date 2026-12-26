@@ -2,7 +2,7 @@ import { finishFlights } from './flights.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game } from '../server/game.js'
-import { monsterKarma } from '../server/karma.js'
+import { monsterKarma, changeKarma } from '../server/karma.js'
 import { opportunities } from '../client/skillMenu.js'
 import { zones } from '../client/provinces.js'
 import { town, dist, nearby, clear } from '../client/world.js'
@@ -392,4 +392,44 @@ test('Outlaws can sneak past a post, but proximity, sprinting and active pursuit
   other.act(other.a, { op: 'move', dx: 1, dz: 0, run: true })
   other.tick()
   assert.ok(!other.a.p.hidden && other.g.watch.posts.some(m => m.target === other.a.p.id))
+})
+
+import { safePassage, guardNotice } from '../client/justice.js'
+test('Freies Geleit zeigt die Restzeit, ein neues Vergehen beendet es auch direkt neben dem Posten', () => {
+  const { g, a, guard, watch, tick } = setUp()
+  guard()
+  g.watch.arrest(a, watch)
+  g.watch.release(a, a.p.jail.id)
+  Object.assign(a.p, watch.start)
+  tick()
+  assert.match(guardNotice(a.p, g.now), /Freies Geleit · 120 s/)
+  assert.equal(safePassage(a.p, a.p.pardonUntil - 1), 'Freies Geleit · 1 s')
+  assert.equal(safePassage(a.p, a.p.pardonUntil), '')
+  assert.ok(!watch.target)
+  changeKarma(g, a.p, -12, 'Diebstahl')
+  tick()
+  assert.equal(safePassage(a.p, g.now), '')
+  assert.equal(watch.target, a.p.id)
+  const hp = a.p.hp
+  tick(400)
+  assert.ok(a.p.hp < hp)
+})
+test('Wache erkennt direkt benachbarte Geächtete auch über die Grenze zum eigenen Viertel', () => {
+  const { g, a, watch } = setUp()
+  Object.assign(watch, { x: 20, z: 2 })
+  Object.assign(a.p, { x: 21, z: 2, karma: -5 })
+  assert.equal(town(a.p).quarter, 'Brückenviertel')
+  assert.notEqual(town(a.p), watch.town)
+  g.watch.tick(0.05)
+  assert.equal(watch.target, a.p.id)
+  a.p.x = 25
+  for (let i=0; i<15; i++) {
+    g.now += 50
+    g.watch.tick(0.05)
+  }
+  assert.equal(town(watch).quarter, 'Brückenviertel')
+  assert.ok(a.p.hp < 100)
+  a.p.x = 68
+  g.watch.tick(0.05)
+  assert.ok(!watch.target)
 })

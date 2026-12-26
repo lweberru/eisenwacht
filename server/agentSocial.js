@@ -141,7 +141,7 @@ export function recruit(controller, r, call, party) {
   r.inviteAt = now + (call ? 9000 : r.style.invite)
   const candidates = g.players.filter(
     (q) =>
-      !q.team &&
+      !q.team && !g.teams.applications.has(q.id) &&
       nearbyPlayer(g, p, q, call ? 18 : 12) &&
       !(controller.invited.get(q.id) > now) &&
       !(g.online.get(q.id).invite?.until > now),
