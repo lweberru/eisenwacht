@@ -1,6 +1,11 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.50 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.51 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## Beitrittsanfragen in der Region · 1.3.51
+
+- [x] [Teammenü](README.md#teams-und-heilung) mit lokalen Gruppen, einer offenen Anfrage pro Person, Rücknahme und Entscheidung durch die Leitung. Ein sichtbares Mitglied in Regionsreichweite (40 m) genügt. KI-Leitungen berücksichtigen ihre Beziehung zur anfragenden Figur.
+- [x] 1.389 Tests bestanden. Zusätzliche Beitrittsprobe über zwei WebSocket-Verbindungen in einer isolierten Welt bestanden. Fünf neue Tests für Nähe, Berechtigungen, Ablauf, erneute Anmeldung, letzten Platz und KI. Touchprobe in Chromium mit 1180 × 820 auf Deutsch und 375 × 670 auf Englisch. Offen bleibt die Bedienprobe auf einem echten iPad.
 
 ## Weltboss-Entscheidungen und Warnrufe · 1.3.50
 

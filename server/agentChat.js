@@ -10,7 +10,7 @@ import { events } from '../client/events.js'
 import { bosses } from '../client/finds.js'
 import { english } from '../client/english.js'
 import { hasCommand } from '../client/commands.js'
-import { samePlane } from './instances.js'
+import { sameRegion } from './region.js'
 import { concealed } from './karma.js'
 import { sendChat } from './translation.js'
 
@@ -19,12 +19,7 @@ export function channelAudience(sender, channel) {
   const p = sender.p, id = p[channel]
   if (channel === 'team' || channel === 'guild')
     return (reader) => !!id && p[channel] === id && reader.p[channel] === id
-  return (reader) => {
-    const q = reader.p
-    return reader === sender || (!p.trip && !q.trip && !sender.match && !reader.match && !p.jail && !q.jail &&
-      !!p.room === !!q.room && p.room?.id === q.room?.id && p.room?.venue === q.room?.venue &&
-      p.room?.royal === q.room?.royal && samePlane(p, q) && dist(p, q) <= 40)
-  }
+  return reader => reader === sender || sameRegion(sender, reader)
 }
 
 export function occasion(g, kind) {

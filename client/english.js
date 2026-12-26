@@ -1,5 +1,18 @@
 // English display strings, keyed by their German source. Never use these labels as game IDs.
 export const english = {
+  "Beitrittsanfragen": "Join requests",
+  "Teams in der Nähe": "Nearby teams",
+  "Beitritt anfragen": "Request to join",
+  "Anfrage offen": "Pending",
+  "Die Teamleitung entscheidet. Bleibe bis zur Antwort in der Nähe. Nach 45 Sekunden endet die Anfrage": "The leader decides. Stay nearby until they reply. Your request expires after 45 seconds",
+  "Beitrittsanfrage gesendet": "Join request sent",
+  "Beitrittsanfrage zurückgezogen": "Join request withdrawn",
+  "möchte deinem Team beitreten. Öffne Team für die Entscheidung": "would like to join your team. Open Team to respond",
+  "Deine Beitrittsanfrage wurde abgelehnt": "Your join request was declined",
+  "Die Beitrittsanfrage ist nicht mehr gültig": "The join request is no longer valid",
+  "Du hast schon eine offene Beitrittsanfrage": "You already have a pending join request",
+  "Warte kurz vor der nächsten Beitrittsanfrage": "Wait a moment before requesting to join again",
+  "Dieses Team ist nicht mehr verfügbar": "This team is no longer available",
   "Region · Umkreis 40 m": "Local · within 40 m",
   "Region": "Local",
   "Regionschat erst nach der Ankunft.": "Local chat is available after arrival.",

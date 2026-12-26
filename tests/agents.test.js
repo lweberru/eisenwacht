@@ -1,3 +1,4 @@
+import { experience } from '../server/agentBonds.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { depths, depthAt } from '../client/depths.js'
@@ -1653,4 +1654,21 @@ test('Zwei angesprochene Namen erhalten die Warnung, dritte Figur und andere Zie
   g.now+=800
   say('Merle und Wache 1, ihr habt keine Chance gegen Grimmfaust!')
   assert.deepEqual(party.map(p=>g.agents.active.get(p.id).bossWarning),[boss.id,boss.id,undefined,undefined])
+})
+
+test('Beitritt bei KI-Leitung entscheidet sich nach Beziehung und aktueller Reichweite', () => {
+  const { g, s, p, join } = setup()
+  g.handle(s, { op: 'team', action: 'create' })
+  for (const name of ['Rivale', 'Reisender', 'Freund']) {
+    const user = join(name)
+    Object.assign(user.p, { x: p.x, z: p.z })
+    if (name === 'Rivale') experience(g, p, user.p, 'clash')
+    g.handle(user, { op: 'team', action: 'requestJoin', id: p.team })
+    assert.equal(g.teams.applications.size, 1)
+    if (name === 'Reisender') user.p.x += 60
+    g.now += 1500
+    g.teams.expire()
+    assert.equal(g.teams.applications.size, 0)
+    assert.equal(user.p.team === p.team, name === 'Freund')
+  }
 })

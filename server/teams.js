@@ -1,5 +1,6 @@
+import { sameRegion } from './region.js'
 import { rememberWin } from './agentGoals.js'
-import { experience } from './agentBonds.js'
+import { experience, relationship } from './agentBonds.js'
 import { fragmentDrop } from './fragments.js'
 import { transferDetails } from './gearTransfer.js'
 import { runeDrop, dustReward } from './runeForge.js'
@@ -33,6 +34,94 @@ export class Teams {
     this.groups = game.db.teams ??= {}
     this.carriers = new Set(Object.values(game.db.players).filter((p) => p.rescued?.length))
     this.characters = new Map(Object.values(game.db.players).map((p) => [p.id, p]))
+  }
+  // Applications only live until the next session change. Neither team
+  // membership nor an invitation is granted while a decision is pending.
+  applications = new Map()
+  available(s) {
+    return s && this.game.online.get(s.p.id) === s && !this.game.arena && !s.away && !s.match &&
+      !s.p.death && s.p.hp > 0 && !s.p.jail && !s.p.trip && !(s.p.hidden > this.game.now) && !invisible(s.p, this.game.now)
+  }
+  contact(s, team) {
+    const ids = this.groups[team]
+    if (!Array.isArray(ids) || !ids.length || ids.length >= teamLimit || s.p.team || !this.available(s)) return
+    const leader = this.game.online.get(ids[0])
+    if (!this.available(leader) || leader.p.team !== team) return
+    // Prefer the leader, otherwise display only the name of a local member.
+    for (const id of ids) {
+      const member = this.game.online.get(id)
+      if (this.available(member) && member.p.team === team && sameRegion(s, member))
+        return { leader, member }
+    }
+  }
+  nearbyTeams(s) {
+    if (s.p.team || s.p.automated || !this.available(s)) return
+    const rows = [], seen = new Set()
+    const pending = this.applications.get(s.p.id)
+    for (const { p } of this.game.online.values()) {
+      if (!p.team || seen.has(p.team)) continue
+      seen.add(p.team)
+      const found = this.contact(s, p.team)
+      if (!found) continue
+      const { member, leader } = found
+      rows.push({
+        id: p.team, name: member.p.name, size: this.groups[p.team].length,
+        leader: member === leader, automated: member.p.automated || undefined,
+        pending: pending?.team === p.team && this.validRequest(pending) ? pending.id : undefined,
+      })
+    }
+    return rows.length ? rows : undefined
+  }
+  closeTeamRequests(team) {
+    for (const req of this.applications.values())
+      if (req.team === team) this.closeRequest(req, 'Die Beitrittsanfrage ist nicht mehr gültig.')
+  }
+  validRequest(req) {
+    return req.until > this.game.now && this.contact(req.sender, req.team)?.leader === req.leader
+  }
+  closeRequest(req, message) {
+    this.applications.delete(req.sender.p.id)
+    if (message && this.game.online.get(req.sender.p.id) === req.sender)
+      this.game.note(req.sender.p, message)
+  }
+  checkRequests() {
+    const g = this.game
+    for (const req of this.applications.values()) {
+      if (!this.validRequest(req)) {
+        this.closeRequest(req, 'Die Beitrittsanfrage ist nicht mehr gültig.')
+        continue
+      }
+      const {leader, sender} = req
+      if (!leader.p.automated || req.decideAt > g.now || leader.p.stunnedUntil > g.now) continue
+      const profile = g.agents.active.get(leader.p.id)?.profile
+      const distrust = profile && relationship(profile, sender.p.id, g.now)?.value < 0
+      g.handle(leader, { op:'team', action: distrust ? 'rejectJoin' : 'approveJoin', id:req.id })
+    }
+  }
+  requestJoin(s, team) {
+    const g = this.game, {p} = s
+    const fail = text => g.note(p, text, 'bad')
+    const found = typeof team === 'string' && this.contact(s, team)
+    if (!found) return fail('Dieses Team ist nicht mehr verfügbar.')
+    const old = this.applications.get(p.id)
+    if (old && this.validRequest(old)) return fail('Du hast schon eine offene Beitrittsanfrage.')
+    if (s.requestAfter > g.now) return fail('Warte kurz vor der nächsten Beitrittsanfrage.')
+    s.requestAfter = g.now + 5000
+    this.applications.set(p.id, {
+      id: randomUUID(), team, sender:s, leader:found.leader, until:g.now+45000, decideAt:g.now+1200,
+    })
+    g.note(found.leader.p, p.name + ' möchte deinem Team beitreten. Öffne Team für die Entscheidung.')
+    g.note(p, 'Beitrittsanfrage gesendet.')
+  }
+  join(s, team, contact) {
+    const {p} = s
+    p.team = team
+    this.groups[team].push(p.id)
+    this.applications.delete(p.id)
+    if (this.groups[team].length >= teamLimit) this.closeTeamRequests(team)
+    delete s.invite
+    perform(this.game, p, 'greet', contact)
+    for (const q of this.members(p)) this.game.note(q, p.name + ' tritt dem Team bei.')
   }
   waiting = new Set()
   portals = new Map()
@@ -76,6 +165,7 @@ export class Teams {
   }
   expire() {
     this.contributions.expire()
+    if (this.applications.size) this.checkRequests()
     for (const p of this.waiting) if (p.teamUntil <= this.game.now) this.depart({ p })
   }
   reconnect(p) {
@@ -85,6 +175,9 @@ export class Teams {
   }
   depart(s, disconnected = false) {
     const { p } = s
+    this.applications.delete(p.id)
+    for (const req of this.applications.values())
+      if (req.leader === s) this.closeRequest(req, 'Die Beitrittsanfrage ist nicht mehr gültig.')
     if (p.team && disconnected) {
       p.teamUntil = this.game.now + 60000
       this.waiting.add(p)
@@ -157,8 +250,14 @@ export class Teams {
     const { p } = s
     if (s.invite?.until <= this.game.now) delete s.invite
     if (!p.team && !s.invite) return
+    const requests = []
+    if (this.groups[p.team]?.[0] === p.id)
+      for (const req of this.applications.values())
+        if (req.leader === s && this.validRequest(req))
+          requests.push({ id:req.id, name:req.sender.p.name, automated:req.sender.p.automated || undefined })
     const portal = this.portalFor(p)
     return {
+      requests: requests.length ? requests : undefined,
       invite: s.invite,
       portal: portal
         ? {
@@ -192,6 +291,19 @@ export class Teams {
     const ids = this.groups[p.team]
     const lead = ids?.[0] === p.id
     const announce = (text) => this.members(p).forEach((q) => g.note(q, text))
+    if (action === 'requestJoin') return this.requestJoin(s, id)
+    if (action === 'withdrawJoin') {
+      const req = this.applications.get(p.id)
+      if (req && req.id === id) this.closeRequest(req, 'Beitrittsanfrage zurückgezogen.')
+      return
+    }
+    if (action === 'approveJoin' || action === 'rejectJoin') {
+      if (!lead) return fail('Das kann nur die Teamleitung.')
+      const req = [...this.applications.values()].find(o => o.id === id && o.leader === s)
+      if (!req || !this.validRequest(req)) return fail('Die Beitrittsanfrage ist nicht mehr gültig.')
+      if (action === 'rejectJoin') return this.closeRequest(req, 'Deine Beitrittsanfrage wurde abgelehnt.')
+      return this.join(req.sender, req.team, this.contact(req.sender, req.team).member.p)
+    }
     if (action === 'returnPack') return this.handOff(p, id)
     if (action === 'decline') {
       if (!s.invite || (id && s.invite.id !== id)) return
@@ -220,13 +332,10 @@ export class Teams {
       )
         return fail('Diese Einladung ist abgelaufen.')
       if (party.length >= teamLimit) return fail('Dieses Team ist voll.')
-      p.team = invite.team
-      party.push(p.id)
-      perform(g, p, 'greet', owner.p)
-      announce(p.name + ' tritt dem Team bei.')
-      return
+      return this.join(s, invite.team, owner.p)
     }
     const create = () => {
+      this.applications.delete(p.id)
       p.team = randomUUID()
       this.groups[p.team] = [p.id]
       delete s.invite
@@ -291,6 +400,7 @@ export class Teams {
     if (action === 'leave' || (action === 'remove' && lead && id !== p.id)) {
       const q = action === 'leave' ? p : this.members(p).find((o) => o.id === id)
       if (!q) return
+      if (q.id === ids[0]) this.closeTeamRequests(p.team)
       announce(q.name + ' verlässt das Team.')
       ids.splice(ids.indexOf(q.id), 1)
       if (!ids.length) {
@@ -305,6 +415,7 @@ export class Teams {
     }
     if (!lead) return fail('Das kann nur die Teamleitung.')
     if (action === 'transfer' && ids.includes(id) && g.online.has(id) && !g.online.get(id).away) {
+      this.closeTeamRequests(p.team)
       ids.splice(ids.indexOf(id), 1)
       ids.unshift(id)
       announce(this.characters.get(id).name + ' leitet jetzt das Team.')

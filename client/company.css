@@ -1,3 +1,22 @@
+#panel .team-requests .row {
+  flex-wrap: wrap;
+}
+#panel .team-requests .row > div {
+  min-width: 7em;
+  overflow-wrap: anywhere;
+}
+#panel .team-requests small {
+  display: block;
+}
+#panel .team-requests button {
+  min-height: 42px;
+}
+#panel .team-requests [data-action="requestJoin"],
+#panel .team-requests [data-action="approveJoin"] {
+  background: #204e43;
+  border-color: #6fa88d;
+  color: #ffedc4;
+}
 #team-toggle {
   position: absolute;
   top: 148px;

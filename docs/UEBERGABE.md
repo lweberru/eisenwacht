@@ -6,6 +6,10 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Teambeitritt in der Region · 1.3.51
+
+`server/region.js` definiert die gemeinsame Reichweite für Regionschat und Teamliste inklusive Raum- und Instanzgrenzen. `server/teams.js` hält Anfragen für höchstens 45 Sekunden im Arbeitsspeicher, prüft Teamleitung, Nähe und Kapazität erneut und nutzt für Einladungen und Anfragen denselben Beitritt. Nur die Leitung erhält `party.requests`. Die KI entscheidet über dieselben Aktionen nach der Beziehung. `client/cooperation.js` zeigt `nearbyTeams` im Teammenü an. Tests in `tests/touchplay.test.js` und `tests/agents.test.js`. Keine Spielstandmigration.
+
 ## Weltboss-Entscheidungen und Warnrufe · 1.3.50
 
 [KI-Abenteurer](KI-SPIELER.md) · `server/agentHunts.js` bewertet die KI-Gruppe und merkt sich je Bossart den letzten gescheiterten Auftritt. 1.384 Tests bestanden. `server/agentChat.js` verarbeitet Warnungen vor den positiven Bitten. Ein erneuter ausdrücklicher Ruf kann eine KI zum Mitkommen bewegen. In der Verwaltung ist der Grund für eine ausgelassene Jagd zu sehen. Bei Tests bitte neben der selbständigen Bosswahl auch auf den Rückweg bei gemischten Teams achten.

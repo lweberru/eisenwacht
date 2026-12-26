@@ -30,12 +30,35 @@ export function partyKey(state) {
   return [
     duelKey(state),
     state.party?.invite,
+    state.party?.requests,
+    state.nearbyTeams,
     state.party?.portal?.id,
     state.party?.portal && Math.ceil((state.party.portal.until - state.now) / 1000),
     state.me.rescued?.map((pack) => [pack.id, canReturn(state, pack)]),
     mates(state).map(({ id, name, online, away, position }) => [id, name, online, away, !!position]),
     nearby(state).map((o) => [o.id, o.name, o.invited]),
   ]
+}
+function joinPanel(state, lead) {
+  const name = q => q.name.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;') +
+    (q.automated ? ' (KI)' : '')
+  const requests = state.party?.requests
+  if (lead && requests?.length)
+    return '<section class="team-requests"><h3>Beitrittsanfragen</h3>' +
+      requests.map(q => '<div class="row"><div><strong>' + name(q) + '</strong></div>' +
+        teamButton('Annehmen', 'approveJoin', q.id) +
+        teamButton('Ablehnen', 'rejectJoin', q.id) + '</div>').join('') + '</section>'
+  const teams = state.nearbyTeams
+  if (mates(state).length || !teams?.length) return ''
+  const waiting = teams.some(q => q.pending)
+  return '<section class="team-requests"><h3>Teams in der Nähe · 40 m</h3>' +
+    teams.map(q => {
+      const action = q.pending ? teamButton('Zurückziehen', 'withdrawJoin', q.pending)
+        : waiting ? '' : teamButton('Beitritt anfragen', 'requestJoin', q.id)
+      return '<div class="row"><div><strong>' + name(q) + '</strong><small>' +
+        (q.leader ? 'Leitung' : 'Mitglied') + ' · ' + q.size + ' / 5' +
+        (q.pending ? ' · Anfrage offen' : '') + '</small></div>' + action + '</div>'
+    }).join('') + '<p>Die Teamleitung entscheidet. Bleibe bis zur Antwort in der Nähe. Nach 45 Sekunden endet die Anfrage.</p></section>'
 }
 export function partyPanel(state) {
   const team = mates(state),
@@ -68,6 +91,7 @@ export function partyPanel(state) {
       button('Annehmen', 'accept', invite.id) +
       button('Ablehnen', 'decline', invite.id) +
       '</div></section>'
+  html += joinPanel(state, lead)
   if (state.party?.portal && state.party.portal.until > state.now) {
     const portal = state.party.portal
     const left = Math.max(1, Math.ceil((portal.until - state.now) / 1000))
@@ -325,7 +349,8 @@ export function cooperation(send, select, action) {
     const invite = state.party?.invite
     const duel = state.duel,
       request = state.lobby?.entries.some((q) => q.id === state.me.id && !q.ok)
-    menu.classList.toggle('invited', !!invite || !!request)
+    const joins = state.party?.requests?.length
+    menu.classList.toggle('invited', !!invite || !!request || !!joins)
     menu.querySelector('span').textContent = duel
       ? (duel.start > state.now
           ? 'Start ' + Math.ceil((duel.start - state.now) / 1000)
@@ -340,7 +365,7 @@ export function cooperation(send, select, action) {
           ? 'Zum Duell'
           : invite
             ? 'Einladung'
-            : 'Team'
+            : joins ? 'Team · ' + joins : 'Team'
     const members = mates(state).filter((q) => q.id !== state.me.id)
     const portal = state.party?.portal && state.party.portal.until > state.now ? state.party.portal : null
     gate.hidden = !portal

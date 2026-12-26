@@ -230,3 +230,117 @@ test('chat returns to its normal anchor with a hardware keyboard or resized HUD'
   assert.deepEqual(chatViewport({ top: 25, bottom: 825, height: 800 }, 1000, { height: 360, offsetTop: 65 }),
     { bottom: 510, height: 430 })
 })
+
+test('Beitritt über ein lokales Mitglied auf 40 m erfordert die Zustimmung der Leitung', () => {
+  const { g, a, b, c, team } = setup()
+  team(a, 'invite', b.p.id)
+  team(b, 'accept', b.invite.id)
+  assert.equal(g.snapshot(c).nearbyTeams.length, 1)
+  c.p.x = b.p.x + 40.1
+  assert.ok(!g.snapshot(c).nearbyTeams)
+  team(c, 'requestJoin', a.p.team)
+  assert.ok(!g.snapshot(a).party.requests)
+  c.p.x = b.p.x + 40
+  const state = g.snapshot(c)
+  assert.equal(state.nearbyTeams[0].name, b.p.name)
+  assert.equal(state.nearbyTeams[0].leader, false)
+  assert.match(partyPanel(state), /Beitritt anfragen/)
+  const before = partyKey(g.snapshot(a))
+  team(c, 'requestJoin', a.p.team)
+  const pending = g.snapshot(c)
+  assert.notDeepEqual(partyKey(state), partyKey(pending))
+  assert.match(partyPanel(pending), /Anfrage offen.*withdrawJoin/)
+  const id = pending.nearbyTeams[0].pending
+  assert.ok(id)
+  const leader = g.snapshot(a)
+  assert.notDeepEqual(before, partyKey(leader))
+  assert.match(partyPanel(leader), /Beitrittsanfragen.*approveJoin.*rejectJoin/)
+  assert.equal(leader.party.requests[0].id, id)
+  assert.ok(!g.snapshot(b).party.requests)
+  team(b, 'approveJoin', id)
+  team(a, 'approveJoin', 'fake')
+  assert.ok(!c.p.team)
+  team(a, 'approveJoin', id)
+  team(a, 'approveJoin', id)
+  assert.equal(c.p.team, a.p.team)
+  assert.equal(g.teams.members(a.p).length, 3)
+  assert.ok(!g.snapshot(c).nearbyTeams && !g.snapshot(a).party.requests)
+})
+
+test('Beitrittsanfragen lassen sich zurückziehen, ablehnen und verfallen nach 45 Sekunden', () => {
+  const { g, a, b, c, team } = setup()
+  team(a, 'create')
+  team(b, 'create')
+  const ask = () => {
+    team(c, 'requestJoin', a.p.team)
+    return g.snapshot(a).party.requests[0].id
+  }
+  const first = ask()
+  g.now += 5000
+  team(c, 'requestJoin', b.p.team)
+  assert.ok(!g.snapshot(b).party.requests)
+  team(c, 'withdrawJoin', first)
+  const second = ask()
+  team(a, 'approveJoin', first)
+  team(a, 'rejectJoin', second)
+  team(c, 'requestJoin', a.p.team)
+  assert.ok(!g.snapshot(a).party.requests)
+  g.now += 5000
+  const last = ask()
+  g.now += 45000
+  team(a, 'approveJoin', last)
+  g.teams.expire()
+  assert.ok(!c.p.team && !g.snapshot(a).party.requests)
+  assert.equal(g.teams.applications.size, 0)
+})
+
+test('Beitritt prüft Sichtbarkeit, Raum, Distanz, Leitungswechsel und Wiederanmeldung', () => {
+  const { g, a, b, c, team } = setup()
+  team(a, 'create')
+  for (const fields of [{ hidden: g.now + 5000 }, { invisibleUntil: g.now + 5000 }, { room: { venue: 'inn' } }]) {
+    Object.assign(a.p, fields)
+    assert.ok(!g.teams.nearbyTeams(c))
+    team(c, 'requestJoin', a.p.team)
+    assert.equal(g.teams.applications.size, 0)
+    for (const k of Object.keys(fields)) delete a.p[k]
+  }
+  team(a, 'invite', b.p.id)
+  team(b, 'accept', b.invite.id)
+  const ask = () => {
+    g.now += 5000
+    team(c, 'requestJoin', a.p.team)
+    return g.snapshot(a).party.requests[0].id
+  }
+  const first = ask()
+  c.p.x += 60
+  team(a, 'approveJoin', first)
+  g.teams.expire()
+  c.p.x -= 60
+  const second = ask()
+  team(a, 'transfer', b.p.id)
+  team(b, 'transfer', a.p.id)
+  team(a, 'approveJoin', second)
+  const last = ask()
+  g.leave(c, true, true)
+  const back = g.login(c.p.name, () => {})
+  team(a, 'approveJoin', last)
+  assert.ok(!back.p.team && !g.snapshot(a).party.requests)
+})
+
+test('Zwei Anfragen für den letzten Platz überfüllen das Team auch beim erneuten Freiwerden nicht', () => {
+  const { g, a, team, sessions } = setup(6)
+  for (const q of sessions.slice(1, 4)) {
+    g.now += 1500
+    team(a, 'invite', q.p.id)
+    team(q, 'accept', q.invite.id)
+  }
+  const [one, two] = sessions.slice(4)
+  for (const q of [one, two]) team(q, 'requestJoin', a.p.team)
+  const [r, s] = g.snapshot(a).party.requests
+  team(a, 'approveJoin', r.id)
+  assert.equal(g.teams.members(a.p).length, 5)
+  assert.ok(!g.snapshot(two).nearbyTeams)
+  team(one, 'leave')
+  team(a, 'approveJoin', s.id)
+  assert.ok(!two.p.team)
+})

@@ -6,6 +6,8 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch und Englisch 
 
 ![Lichtfurt bei Tag](client/vergleich/tag-town0.jpg)
 
+**Neu in 1.3.51** · Unter **Team → Teams in der Nähe** kannst du bestehende Teams im Umkreis des Regionschats um Aufnahme bitten.
+
 **Neu in 1.3.50** · Mit „Greift Graurücken nicht an!“ oder „Graurücken ist zu stark, zieht euch zurück!“ kannst du KI-Abenteurer im Regionschat warnen. Nach einem verlorenen Kampf starten sie von sich aus keinen neuen Versuch gegen dieselbe Erscheinung.
 
 **Betrieb ab 1.3.49** · Die optionale [Turmwache](turmwache/README.md) beobachtet den Spielbetrieb. Für Spieler ändern sich weder Rechte noch Bedienung.
@@ -769,6 +771,10 @@ Bei einem Monster zählt der letzte Treffer. Friedliche zähmbare Tiere zu töte
 ![Kerker von Lichtfurt mit Restzeit und Freikauf](docs/Kerker.jpg)
 
 ## Teams und Heilung
+
+**Einem Team beitreten** · Bist du ohne Team, öffne **Team** (Taste **9**). Unter **Teams in der Nähe** findest du Gruppen mit freiem Platz und erreichbarer Leitung, sobald mindestens ein sichtbares Mitglied in deiner Region höchstens 40 m entfernt ist. Zu jedem Team siehst du die Gruppengröße und eine Person vor Ort. Wähle **Beitritt anfragen** und bleibe in der Nähe. Eine Anfrage bleibt bis zu 45 Sekunden offen. Mit **Zurückziehen** kannst du sie abbrechen.
+
+**Über Anfragen entscheiden** · Die Teamtaste zeigt der Leitung die Zahl offener Anfragen an. Unter **Team → Beitrittsanfragen** wählst du **Annehmen** oder **Ablehnen**. Bei KI-Leitung entscheidet die bisherige Beziehung. Bei Misstrauen oder Feindschaft lehnt die KI ab, sonst nimmt sie dich bei freiem Platz auf.
 
 1. Wähle eine Figur oder ihren Namen und dann **Ins Team einladen**. Alternativ öffne **Team** (Taste **9**) und wähle **Einladen** neben dem Namen. Du brauchst Sichtkontakt auf höchstens 18 m. Die erste gültige Einladung gründet dein Team, auch wenn sie abgelehnt wird. Danach kann nur die Leitung einladen. Die andere Person hat 45 Sekunden zum Annehmen oder Ablehnen. Ein Team umfasst bis zu fünf Figuren. Bei Abmeldung, Schlafen oder Figurenwechsel verlässt du es sofort. Bricht die Verbindung ab, zeigt das Spiel dich als offline an und reserviert dir 60 Sekunden lang den Platz. Melde dich mit derselben Figur an, um weiterzuspielen. In der Wildnis bleibt die Figur wie bisher angreifbar.
 2. Lege den Zauberstab an. Tippe auf einen Lebensbalken oder die Figur und wirke **Heilung** über die rechte Zauberleiste. Alternativ heilt das Kreuz am Balken direkt. Du brauchst ein Sternkraut, 16 Mana und Sichtkontakt auf höchstens 10 m. Für Heilung über 20 Sekunden wählst du stattdessen **Lebensstrom**. **Chor des Lebens** heilt alle verletzten Teammitglieder in Sichtweite bis 18 m sofort. Erneutes Antippen des Balkens löst das Ziel.
