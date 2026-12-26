@@ -21,6 +21,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { WebSocketServer } from './vendor/ws/wrapper.mjs'
+import { directoryCache } from './agentDirectory.js'
 import { Game } from './game.js'
 import { stepMeter } from './diagnostics.js'
 
@@ -55,6 +56,7 @@ const game = new Game(
   conversationModel(process.env),
   commandModel(process.env),
 )
+const publicAgents = directoryCache(game)
 game.translate = chatTranslator(process.env)
 game.translateQuest = questTranslator(process.env)
 game.darknessPenalty = true
@@ -173,6 +175,15 @@ app.on('request', async (req, res) => {
   if (name === '/sitemap.xml') {
     return sendBuffer(req, res, 200, 'application/xml; charset=utf-8', pages.sitemap(req), {
       'Cache-Control': 'public, max-age=3600',
+    })
+  }
+  if (name === '/api/adventurers') {
+    if (!['GET','HEAD'].includes(req.method)) {
+      res.writeHead(405, { Allow: 'GET, HEAD' })
+      return res.end()
+    }
+    return sendBuffer(req, res, 200, 'application/json; charset=utf-8', publicAgents(requestLanguage(req)), {
+      'Cache-Control': 'no-store',
     })
   }
   if (name === '/api/servers') {

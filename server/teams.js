@@ -1,3 +1,4 @@
+import { recordAdventure } from './agentChronicle.js'
 import { sameRegion } from './region.js'
 import { rememberWin } from './agentGoals.js'
 import { experience, relationship } from './agentBonds.js'
@@ -447,6 +448,7 @@ export class Teams {
       let dust = 0
       if (source && g.runecraft && !g.arena) {
         const stone = runeDrop(source, monster.type, weight, training?.weapon, g.runeRoll)
+        if (stone) recordAdventure(g,p,'rune',stone)
         if (stone) items[stone] = 1
         dust = dustReward(source, weight, g.runeRoll)
         if (dust) p.runeDust = (p.runeDust || 0) + dust

@@ -1,3 +1,4 @@
+import { recordAdventure } from './agentChronicle.js'
 import { lostHunt } from './agentHunts.js'
 import { clearMyth } from './mythicCombat.js'
 import { clearWord } from './runeWords.js'
@@ -45,6 +46,7 @@ export function fall(game, p, killer) {
   delete p.guardianHP
   delete p.guardianUntil
   delete p.duelUntil
+  recordAdventure(game,p,'loss',killer?.name ? undefined : killer?.type)
   lostHunt(game, p, killer)
   const by = killerLabel(killer)
   if (killer?.name) {

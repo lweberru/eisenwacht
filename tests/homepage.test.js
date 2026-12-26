@@ -389,6 +389,10 @@ test('HTTP server serves player homepage, /spielen, manual, legal pages, SEO, Ra
     }),
   })
   assert.equal(postRes.status, 200)
+  const visitors = await fetch(base + '/api/adventurers?lang=en')
+  assert.equal(visitors.status,200)
+  assert.deepEqual((await visitors.json()).list,[])
+  assert.equal((await fetch(base + '/api/adventurers',{method:'POST'})).status,405)
   const listRes = await fetch(base + '/api/servers')
   assert.equal(listRes.status, 200)
   const listData = await listRes.json()

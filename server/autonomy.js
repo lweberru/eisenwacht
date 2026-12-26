@@ -1,3 +1,4 @@
+import { observe, day } from './agentChronicle.js'
 import { bossConcern } from './agentHunts.js'
 import { outlaw } from './agentOutlaws.js'
 import { planGoal, goalSummary } from './agentGoals.js'
@@ -23,6 +24,7 @@ export class Autonomy {
     this.profiles = g.db.agents ??= {}
     for (const [key, a] of Object.entries(this.profiles))
       a.traits ??= personality(g.db.players[key].id, a)
+    for (const [key,a] of Object.entries(this.profiles)) observe(a,g.db.players[key],g.now)
     this.active = new Map()
     this.invited = new Map()
     this.greeted = new Map()
@@ -38,7 +40,7 @@ export class Autonomy {
     return Object.entries(this.profiles).map(([key, a]) => {
       const p = g.db.players[key],
         r = this.active.get(p.id)
-      const { lessons, retrieval, bonds, wins, bossLosses, ...profile } = a
+      const { lessons, retrieval, bonds, wins, bossLosses, chronicle, ...profile } = a
       const style = disposition(a)
       const weapon = weapons[p.weapon]?.group
       const role = weapon === 'magic' ? (p.book?.includes('heal') ? 'Magie und Heilung' : 'Magie') :
@@ -146,6 +148,7 @@ export class Autonomy {
     const a = this.profiles[key],
       g = this.g,
       p = g.db.players[key]
+    observe(a,p,g.now)
     a.awake = awake
     a.since = start
     a.until = a.enabled ? start + (awake ? a.play : a.sleep) * minutes : 0
@@ -219,6 +222,12 @@ export class Autonomy {
   }
   tick() {
     const { g } = this
+    if (!(this.nextObservation > g.now)) {
+      this.nextObservation = g.now + 5000
+      for (const [key,a] of Object.entries(this.profiles))
+        if (a.awake || a.chronicle?.days[0]?.date !== day(g.now))
+          observe(a,g.db.players[key],g.now)
+    }
     for (const cooldown of [this.invited, this.greeted])
       for (const [id, until] of cooldown) if (until <= g.now) cooldown.delete(id)
     for (const [key, a] of Object.entries(this.profiles)) {

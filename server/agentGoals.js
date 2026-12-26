@@ -1,3 +1,4 @@
+import { recordAdventure } from './agentChronicle.js'
 import { bosses } from '../client/finds.js'
 import { words, runeKinds } from '../client/runeLore.js'
 import { catalog, rank, skillValue } from '../client/progression.js'
@@ -71,6 +72,7 @@ export function rememberWin(g,p,m,weight,partySize) {
     if (a.huntGoal === m.type) delete a.huntGoal
     a.lastHunt = m.type
   }
+  recordAdventure(g,p,m.elite === 'boss' ? 'boss' : 'win',m.type)
   const win = {type:m.type, team:partySize>1, at:g.now}
   a.wins = [win,...(a.wins || []).filter(w=>w.type!==m.type)].slice(0,6)
 }

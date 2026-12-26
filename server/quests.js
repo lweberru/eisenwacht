@@ -1,3 +1,4 @@
+import { recordAdventure } from './agentChronicle.js'
 import { prepareQuests } from './language.js'
 import { perform } from './performance.js'
 import { questReward } from './rewards.js'
@@ -175,6 +176,7 @@ export class Quests {
         return fail('Auftrag oder Lieferung noch unvollständig.')
       p.quests.splice(p.quests.indexOf(active), 1)
       p.ordersDone = (p.ordersDone || 0) + 1
+      recordAdventure(this.game,p,'order')
       if (active.hunt) p.lastHunt = active.hunt.type
       if (active.visit)
         p.lastSites = [...(p.lastSites || []), active.site?.title || byId(active.npc).site.title].slice(

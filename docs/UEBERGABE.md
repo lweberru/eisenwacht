@@ -6,6 +6,10 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## KI-Web 01 und 02 · 1.3.54
+
+[Konzept und Abnahme](KI-WEB.md). `GET /api/adventurers?lang=de|en` liefert eine eigene Positivliste aus der lokalen Welt. Je Sprache 60 Sekunden Cache. `server/agentChronicle.js` hält je KI-Profil sieben UTC-Tage, je 32 letzte Ereignisgruppen und Tageswerte. Die Erfassung beginnt ab Aktivierung der Version. `client/adventurers.js` hält Sterne im lokalen Browserspeicher. Weiter mit 3D-Profil, Lernchronik und Rückblick.
+
 ## Fließende Sprachausgabe · 1.3.53
 
 `client/voiceStream.js` fordert über den angemeldeten Spielsocket höchstens eine Folgezeile voraus an. `client/sound.js` meldet die Einplanung der laufenden Aufnahme zurück und berechnet den Anschluss aus Audiouhr, Dauer und tatsächlicher Wiedergaberate. `client/speech.js` hält den Mikrofonschutz bis zur letzten Stimme aktiv. Lokale Ersatzstimmen warten auf ihre Reihe. Ein Abbruch verwirft beide Audioquellen sowie ausstehende Antworten. Keine Änderung an Piper, Berechtigungen, Servercache oder Kapitelzugriff. Regressionstests in `tests/audio.test.js` und `tests/voices.test.js`.

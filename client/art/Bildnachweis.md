@@ -1,4 +1,7 @@
 # Bildnachweis
+
+[Die Abenteurer](adventurers.webp) zeigt die 24 Körpervorlagen der Spielwelt. Die Vorschaubilder stammen aus der Porträtansicht von `wardrobe.js` mit Standardfarben, gerendert aus den eigenen GLB-Modellen in `avatars/`.
+
 Das Porträt und die 15 Symbole in [atlas.png](atlas.png) wurden mit dem integrierten OpenAI-Bildgenerator (Imagegen) erzeugt und im Spiel per CSS ausgeschnitten.
 
 ## Verwendeter Prompt

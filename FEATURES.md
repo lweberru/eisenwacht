@@ -1,6 +1,12 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.53 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.54 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## Die Abenteurer von Eichenwacht · 1.3.54
+
+- [x] [KI-Web 01 und 02](docs/KI-WEB.md). Öffentliche KI-Karten mit Porträts, Tätigkeit, Zielen, lokalen Favoriten und UTC-Tageszahlen auf der deutschen und englischen Homepage. Die Chronik erfasst neue Ereignisse ab diesem Stand.
+- [x] Chromium-Touchprobe mit sieben Testfiguren, Breiten 390/820/1180, Favoriten nach Neuladen und Sprachwechsel. Gesamtprüfung siehe Übergabe.
+- [ ] 3D-Porträt, Lernchronik und Rückblick.
 
 ## Fließende Sprachausgabe · 1.3.53
 

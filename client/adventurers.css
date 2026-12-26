@@ -1,0 +1,28 @@
+#abenteurer { margin: 3rem 0 2rem; scroll-margin-top: 6rem; color: var(--ink-muted); }
+.av-kicker { color: var(--gold); text-transform: uppercase; letter-spacing: .14em; }
+#abenteurer h2 { margin: .45rem 0; color: var(--ink); font-size: clamp(1.45rem,3vw,2.1rem); }
+#abenteurer p { margin: 0; }
+.av-toolbar, .av-goal { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .45rem; }
+.av-toolbar { margin: 1.25rem 0; }
+.av-toolbar small { color: var(--ink-dim); }
+.av-toolbar [aria-pressed=true] { background: var(--gold); color: var(--bg); }
+.av-summary { display: flex; flex-wrap: wrap; gap: .7rem; }
+.av-summary div { flex: 1 1 108px; text-align: center; font-size: .82rem; padding: .5rem 0; border-top: 1px solid var(--line); }
+.av-summary b { display: block; color: var(--gold-bright); font: 1.65rem Title,serif; }
+.av-cards { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,310px),1fr)); gap: 1rem; margin-top: 1rem; }
+.av-card { display: flex; flex-direction: column; gap: .18rem; padding: 1rem 1.1rem; border: 1px solid var(--line);
+  background: radial-gradient(ellipse at top left,#254341,transparent 70%), var(--surface); border-radius: var(--radius); font-size: .91rem; }
+.av-card header { display: grid; grid-template-columns: 64px 1fr 44px; align-items: center; gap: .7rem; margin-bottom: .6rem; }
+.av-card h3 { font: bold 1.08rem/1.26 Title,serif; color: var(--gold-bright); margin: 0; overflow-wrap: anywhere; }
+.av-face { display: block; width: 64px; height: 64px; background: #10191e url('/art/adventurers.webp') no-repeat;
+  background-size: 600% 400%; border-radius: 50%; box-shadow: 0 0 0 1px var(--gold-deep); }
+.av-card button[data-star] { min-height: 44px; background: transparent; padding: 0; color: var(--gold); border: none; font-size: 1.8rem; cursor: pointer; }
+.av-card:has([data-star][aria-pressed=true]) { border-color: var(--gold-deep); }
+.av-status { color: var(--ink-dim); }
+.av-status.awake { color: #8de5c3; }
+.av-goal { margin-top: auto; padding-top: .9rem; color: var(--ink); }
+.av-goal b { color: var(--gold); }
+.av-goal progress { width: 100%; height: 6px; border-radius: 8px; overflow: hidden; border: none; background: #09171b; }
+.av-goal progress::-webkit-progress-bar { background: #09171b; }
+.av-goal progress::-webkit-progress-value { background: linear-gradient(90deg,#9a7138,var(--gold-bright)); }
+.av-goal progress::-moz-progress-bar { background: var(--gold); }
