@@ -296,6 +296,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 
 ## Letzter bestätigter Stand
 
+Am **26. Dezember 2026** ging **1.3.53** aus [e3c0bdd](https://github.com/lweberru/eichenwacht/commit/e3c0bdd8717fefd6c733107c7582b06de1290626) mit Build `03b2bda82ced…` live. Die [Sprachausgabe](../README.md#sprachausgabe) lädt einen Folgeabschnitt voraus. 1.403 Tests bestanden. Chromium mit drei öffentlichen Piper-MP3s, simulierter Antwortzeit von 200 ms und 1,15-fachem Tempo plante beide Übergänge ohne Zusatzpause ein. Stopp bei der Wiederholung geprüft. Hörprobe auf einem echten iPad mit frisch berechneten Zeilen steht aus.
+
+OpenTofu hat nur Release und Aktivierung ersetzt. Sicherungen vor und nach dem Update mit Prüfsummen und Ladeprobe bestätigt. Alle Konten, Karten und geprüften Felder menschlicher Figuren erhalten, Unterschiede nur bei KI-Gepäck und KI-Aufträgen. Dienste, HTTPS, WSS, drei geänderte Clientdateien und Folgeplan ohne Änderungen geprüft.
+
+## Vorherige Veröffentlichung 1.3.52
+
 Am **26. Dezember 2026** ging **1.3.52** aus [0993a91](https://github.com/lweberru/eichenwacht/commit/0993a9125db3f3dbd3462e99730264911d20f70e) mit Build `c90b571eed24…` live. [K12 und K13](KI-SPIELER.md) und Stadtwachen gemeinsam aktiviert. 1.399 Tests bestanden. Zusätzliche isolierte Proben an 15 Wachposten und bei der KI-Teamsuche mit Graurücken auf Deutsch und Englisch in Chromium. Zehn simulierte Minuten mit zwölf KI-Figuren und Planausfällen ohne Takt über 50 ms.
 
 Nur Release und Aktivierung ersetzt. Private Sicherungen mit Prüfsummen und Ladeprobe vor und nach dem Update. Konten, Karten und geprüfte Felder menschlicher Figuren erhalten. Änderungen in den verglichenen Feldern ausschließlich bei KI-Fertigkeiten und KI-Gepäck. Dienste, HTTPS, WSS und alle fünf geänderten Clientdateien bestätigt. Folgeplan ohne Änderungen.
